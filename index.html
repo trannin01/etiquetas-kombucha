@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,700&family=Arimo:wght@400;700&family=Caveat:wght@400;700&family=Amatic+SC:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,700&family=Arimo:wght@400;700&family=Caveat:wght@400;700&family=Amatic+SC:wght@700&family=Bebas+Neue&family=Fredoka:wght@600;700&family=Special+Elite&family=Rye&family=Abril+Fatface&display=swap">
 <style>
 :root{--bg:#fff;--ink:#1c1416;--mut:#6b5d61;--acc:#a3124a;--onacc:#fff;--band:#a3124a;--card:#f6eef1;--line:#e6d6dc;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#16100f;--ink:#f3ecee;--mut:#b9aaae;--acc:#ff6b9d;--onacc:#24040f;--band:#5c0a2a;--card:#251a1d;--line:#3a2a2f}}
@@ -495,6 +495,129 @@ const ESTILOS=[
   galhoLinha(x,g.lx,g.rx,20.1,false);
   rodape(x,g,pt(5.6),22.8,2.45)}}
 ];
+/* ===== layouts novos ===== */
+const BB='"Bebas Neue",Arimo,sans-serif',FR='Fredoka,Arimo,sans-serif',SE='"Special Elite",monospace',RY='Rye,Georgia,serif',AF='"Abril Fatface",Georgia,serif';
+let MARCA='';
+const marcaTxt=()=>String(MARCA||'').trim();
+/* texto com espaço entre letras (canvas letterSpacing não existe em todo Safari) */
+function esp(x,t,cx,y,sp,al){const ws=[...t].map(c=>x.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+  let xx=al==='left'?cx:al==='right'?cx-tot:cx-tot/2;x.save();x.textAlign='left';[...t].forEach((c,i)=>{x.fillText(c,xx,y);xx+=ws[i]+sp});x.restore();return tot}
+function espW(x,t,sp){return [...t].reduce((a,c)=>a+x.measureText(c).width,0)+sp*([...t].length-1)}
+function ajustaEsp(x,peso,fam,t,fs,sp,mw){x.font=peso+' '+fs+'px '+fam;const w=espW(x,t,sp*fs);if(w>mw)fs*=mw/w;x.font=peso+' '+fs+'px '+fam;return fs}
+/* texto em arco: em cima (de fora) ou embaixo (de dentro, lendo da esquerda p/ direita) */
+function arco(x,t,cx,cy,r,emCima,sp){const cs=[...t],ws=cs.map(c=>x.measureText(c).width+sp),tot=ws.reduce((a,b)=>a+b,0);
+  let a=(emCima?-Math.PI/2:Math.PI/2)+(emCima?-1:1)*tot/r/2;x.save();x.textAlign='center';
+  cs.forEach((c,i)=>{const da=ws[i]/r,am=a+(emCima?da/2:-da/2);x.save();x.translate(cx+r*Math.cos(am),cy+r*Math.sin(am));
+    x.rotate(am+(emCima?Math.PI/2:-Math.PI/2));x.fillText(c,0,0);x.restore();a+=emCima?da:-da});x.restore()}
+/* ícones do sabor arrumados numa caixa quadrada de lado b centrada em (cx,cy) */
+function icCaixa(x,sab,cx,cy,b){const n=sab.ic.length,P=n===1?[[0,0,1]]:n===2?[[-.26,0,.54],[.26,0,.54]]:n===3?[[-.3,.16,.44],[.3,.16,.44],[0,-.22,.44]]:[[-.25,-.24,.46],[.25,-.24,.46],[-.25,.24,.46],[.25,.24,.46]];
+  sab.ic.forEach((f,i)=>{const p=P[i];f(x,cx+p[0]*b,cy+p[1]*b,b*p[2])});x.fillStyle=K;x.strokeStyle=K}
+function icLinha(x,sab,cx,cy,s,passo){const n=sab.ic.length;sab.ic.forEach((f,i)=>f(x,cx+(i-(n-1)/2)*passo,cy,s));x.fillStyle=K;x.strokeStyle=K}
+function circ(x,cx,cy,r,lw){x.lineWidth=lw;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}
+function losango(x,cx,cy,s){x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx+s,cy);x.lineTo(cx,cy+s);x.lineTo(cx-s,cy);x.closePath();x.fill()}
+function estrela(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}x.closePath();x.fill()}
+/* logo: pote de fermentação com bolhas e folha */
+function pote(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.strokeStyle=K;x.fillStyle=K;x.lineWidth=.06;x.lineJoin='round';
+  x.beginPath();x.roundRect(-.2,-.47,.4,.1,.03);x.fill();
+  x.beginPath();x.moveTo(-.17,-.37);x.lineTo(-.17,-.3);x.quadraticCurveTo(-.36,-.24,-.36,-.06);x.lineTo(-.36,.36);x.quadraticCurveTo(-.36,.47,-.25,.47);
+  x.lineTo(.25,.47);x.quadraticCurveTo(.36,.47,.36,.36);x.lineTo(.36,-.06);x.quadraticCurveTo(.36,-.24,.17,-.3);x.lineTo(.17,-.37);x.stroke();
+  x.beginPath();x.moveTo(-.36,.02);x.quadraticCurveTo(-.18,-.04,0,.02);x.quadraticCurveTo(.18,.08,.36,.02);x.lineTo(.36,.36);x.quadraticCurveTo(.36,.47,.25,.47);x.lineTo(-.25,.47);x.quadraticCurveTo(-.36,.47,-.36,.36);x.closePath();x.fill();
+  x.fillStyle=Wt;for(const [a,b,r] of [[-.16,.3,.06],[.05,.36,.04],[.18,.22,.07],[-.03,.16,.035],[.2,.38,.03]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+  x.fillStyle=K;for(const [a,b,r] of [[-.1,-.12,.035],[.12,-.06,.025],[.02,-.2,.02]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+  folha(x,.12,-.47,.34,-.75,true);x.restore()}
+/* bolhas soltas: [x,y,r] em mm */
+function bolhas(x,L){x.lineWidth=.16;x.strokeStyle=K;L.forEach(b=>{x.beginPath();x.arc(b[0],b[1],b[2],0,7);x.stroke()})}
+
+const NOVOS=[
+{id:'selo',nome:'Selo',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
+  const cx=g.cx,cy=7.5,R=6.5,mk=(marcaTxt()||'kombucha').toUpperCase();
+  circ(x,cx,cy,R,.32);circ(x,cx,cy,R-.55,.12);circ(x,cx,cy,R-2.55,.12);
+  x.fillStyle=K;let fs=1.75;x.font='400 '+fs+'px '+BB;
+  while(espW(x,mk,.12)>Math.PI*(R-1.9)*.9&&fs>1){fs-=.05;x.font='400 '+fs+'px '+BB}
+  arco(x,mk,cx,cy,R-2.05,true,.12);
+  x.font='400 1.5px '+BB;arco(x,marcaTxt()?'KOMBUCHA ARTESANAL':'FEITA À MÃO',cx,cy,R-1.0,false,.1);
+  estrela(x,cx-R+1.55,cy,.42);estrela(x,cx+R-1.55,cy,.42);
+  icCaixa(x,sab,cx,cy,sab.ic.length>1?6.2:5.0);
+  /* faixa com o sabor */
+  const y0=14.5,h=sab.linhas.length>1?4.4:3.6,x0=g.lx+1.3,x1=g.rx-1.3;
+  x.fillStyle=K;for(const [a,dir] of [[g.lx,1],[g.rx,-1]]){x.beginPath();x.moveTo(a,y0+.8);x.lineTo(a+dir*2.4,y0+.8);x.lineTo(a+dir*2.4,y0+h+.8);x.lineTo(a,y0+h+.8);x.lineTo(a+dir*.9,y0+.8+h/2);x.closePath();x.fill()}
+  x.fillRect(x0,y0,x1-x0,h);
+  x.fillStyle=Wt;x.textAlign='center';const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length;
+  const f2=ajusta(x,'400',BB,ls,n>1?1.95:3.1,x1-x0-.8);ls.forEach((l,i)=>x.fillText(l,cx,y0+h/2+f2*.36+(i-(n-1)/2)*f2*.98));
+  x.fillStyle=K;linhaTxt(x,'400',BB,pt(6.4),'FEITA EM '+fmt(data),cx,y0+h+3.0,g.lw);
+  rodape(x,g,pt(5.3),y0+h+5.2,2.25)}},
+{id:'faixa',nome:'Faixa',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
+  const sw=5.9;x.fillStyle=K;x.fillRect(0,0,sw,H);
+  const mk=(marcaTxt()||'kombucha').toUpperCase();x.save();x.translate(sw/2+.55,H/2);x.rotate(-Math.PI/2);x.fillStyle=Wt;
+  let fs=3.4;x.font='400 '+fs+'px '+BB;let sp=.9;while(espW(x,mk,sp)>27){sp-=.1;if(sp<.15){fs*=.93;x.font='400 '+fs+'px '+BB;sp=.15}}esp(x,mk,0,fs*.36,sp);x.restore();
+  const c=col(g,g.rx);c.lx=sw+1.3;c.lw=c.rx-c.lx;c.cx=(c.lx+c.rx)/2;
+  x.fillStyle=K;x.textAlign='left';const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length;
+  const f1=ajusta(x,'400',BB,ls,n>1?3.5:5.6,c.lw),lh=f1*.9;ls.forEach((l,i)=>x.fillText(l,c.lx,1.4+f1*.72+i*lh));
+  let y=1.4+f1*.72+(n-1)*lh;
+  if(marcaTxt()){x.font='400 '+pt(6)+'px '+BB;esp(x,'KOMBUCHA',c.lx,y+2.4,.35,'left');y+=2.4}
+  x.lineWidth=.35;x.beginPath();x.moveTo(c.lx,y+1.1);x.lineTo(c.lx+6,y+1.1);x.stroke();
+  const t0=y+1.9,t1=17.2,s=Math.min(4.6,t1-t0)*(sab.ic.length<3?1:.78);icLinha(x,sab,c.lx+s/2+(sab.ic.length-1)*s*.55,(t0+t1)/2,s,s*1.1);
+  x.textAlign='left';x.font='400 '+pt(6.6)+'px '+BB;x.fillText('FEITA EM '+fmt(data),c.lx,19.4);
+  rodape(x,c,pt(5.3),22.4,2.35)}},
+{id:'bolhas',nome:'Bolhas',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'600 '+pt(6)+'px '+FR,'pague com pix');
+  const mk=marcaTxt()||'kombucha';x.fillStyle=K;x.textAlign='center';
+  const fm=ajusta(x,'700',FR,[mk],pt(10),g.lw-4.4);x.fillText(mk,g.cx,1.2+fm*.78);const mw=x.measureText(mk).width;
+  bolhas(x,[[g.cx-mw/2-.9,1.9,.55],[g.cx-mw/2-1.9,1.1,.3],[g.cx+mw/2+.9,2.3,.4],[g.cx+mw/2+1.6,1.2,.6]]);
+  let y=1.2+fm*.78;if(marcaTxt()){x.font='600 '+pt(5)+'px '+FR;esp(x,'KOMBUCHA',g.cx,y+2,.3);y+=2}
+  const n=sab.linhas.length,fs=ajusta(x,'700',FR,sab.linhas,n>1?2.7:3.9,g.lw-.4),lh=fs*1.0;
+  x.fillStyle=K;x.textAlign='center';sab.linhas.forEach((l,i)=>x.fillText(l,g.cx,y+fs*.95+.4+i*lh));y+=fs*.95+.4+(n-1)*lh;
+  const t0=y+.8,t1=17.4;icones(x,sab,g.cx,g.lw-3,t0,t1,4.6);
+  bolhas(x,[[g.lx+.6,t1-.6,.5],[g.lx+1.2,t1-2.1,.32],[g.lx+.5,t1-3.4,.22],[g.rx-.6,t1-1,.45],[g.rx-1.3,t1-2.6,.3],[g.rx-.5,t1-3.9,.2]]);
+  linhaTxt(x,'600',FR,pt(6),'feita em '+fmt(data),g.cx,19.5,g.lw);
+  x.setLineDash([.01,.75]);x.lineCap='round';x.lineWidth=.38;x.beginPath();x.moveTo(g.lx+.3,20.6);x.lineTo(g.rx,20.6);x.stroke();x.setLineDash([]);x.lineCap='butt';
+  rodape(x,g,pt(5.4),23.0,2.35)}},
+{id:'lote',nome:'Lote',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(6.4)+'px '+SE,'PAGUE C/ PIX');
+  const mk=(marcaTxt()||'kombucha').toUpperCase();x.fillStyle=K;x.fillRect(g.lx-.3,1,g.lw+.3,3.6);
+  x.fillStyle=Wt;const fm=ajustaEsp(x,'400',SE,mk,2.3,.12,g.lw-1.2);esp(x,mk,g.cx,1+1.8+fm*.33,fm*.12);
+  x.fillStyle=K;x.textAlign='left';x.font='400 1.25px '+SE;x.fillText('SABOR:',g.lx,6.2);
+  const n=sab.linhas.length,fs=ajusta(x,'400',SE,sab.linhas,n>1?2.2:3.0,g.lw-.2),lh=fs*1.02;
+  sab.linhas.forEach((l,i)=>x.fillText(l,g.lx,6.6+fs*.85+i*lh));let y=6.6+fs*.85+(n-1)*lh+.6;
+  x.setLineDash([.4,.3]);x.lineWidth=.14;x.beginPath();x.moveTo(g.lx,y);x.lineTo(g.rx,y);x.stroke();x.setLineDash([]);
+  const ni=sab.ic.length,s=Math.min(3.4,15.6-y-.6,g.lw*.4/(ni*1.05));icLinha(x,sab,g.rx-s/2-(ni-1)*s*.525,(y+16.4)/2,s,s*1.05);
+  x.font='400 1.25px '+SE;x.textAlign='left';const bx=g.lx,by=(y+16.4)/2;
+  for(const [t,dy] of [['ARTESANAL',-1],['FERMENT. NATURAL',1.1]]){x.lineWidth=.12;x.strokeRect(bx,by+dy-1.05,1.05,1.05);
+    x.beginPath();x.moveTo(bx+.15,by+dy-.9);x.lineTo(bx+.9,by+dy-.15);x.moveTo(bx+.9,by+dy-.9);x.lineTo(bx+.15,by+dy-.15);x.stroke();x.fillText(t,bx+1.5,by+dy-.05)}
+  const d=(data||'').split('-'),lote=d.length===3?d[2]+d[1]+d[0].slice(2):'';
+  x.font='400 '+pt(5.2)+'px '+SE;x.fillText('LOTE '+lote,g.lx,18.6);x.textAlign='right';x.fillText(fmt(data).replace(/\/(\d\d)(\d\d)$/,'/$2'),g.rx,18.6);
+  x.lineWidth=.14;x.beginPath();x.moveTo(g.lx,19.6);x.lineTo(g.rx,19.6);x.stroke();
+  const L=[ROD.nome,ROD.pix?'PIX '+ROD.pix:'',ROD.tel].filter(t=>t&&String(t).trim());x.textAlign='left';ajusta(x,'400',SE,L,pt(5.2),g.lw);L.forEach((t,i)=>x.fillText(t,g.lx,22.2+i*2.35))}},
+{id:'ingresso',nome:'Ingresso',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
+  const px=g.qx-1.75;x.setLineDash([.55,.45]);x.lineWidth=.16;x.beginPath();x.moveTo(px,.6);x.lineTo(px,29.4);x.stroke();x.setLineDash([]);
+  const c=col(g,px-.9);c.lx=1.4;c.lw=c.rx-c.lx;c.cx=(c.lx+c.rx)/2;
+  x.fillStyle=K;x.fillRect(c.lx,1.0,c.lw,.45);x.fillRect(c.lx,1.75,c.lw,.15);
+  x.font='400 1.55px '+BB;x.textAlign='center';const mk=marcaTxt()?marcaTxt().toUpperCase():'VALE UMA KOMBUCHA';
+  ajustaEsp(x,'400',BB,mk,1.55,.2,c.lw-2.4);esp(x,mk,c.cx,3.9,.3);estrela(x,c.lx+.5,3.35,.4);estrela(x,c.rx-.5,3.35,.4);
+  const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length,fs=ajusta(x,'400',BB,ls,n>1?3.4:5.2,c.lw),lh=fs*.9;
+  x.textAlign='center';ls.forEach((l,i)=>x.fillText(l,c.cx,4.6+fs*.76+i*lh));let y=4.6+fs*.76+(n-1)*lh;
+  const t0=y+.9,t1=16.8;icones(x,sab,c.cx,c.lw,t0,t1,4.2);
+  x.font='400 '+pt(6.4)+'px '+BB;x.textAlign='left';x.fillText('SESSÃO',c.lx,18.9);x.textAlign='right';x.fillText(fmt(data),c.rx,18.9);
+  x.fillRect(c.lx,19.6,c.lw,.15);x.fillRect(c.lx,19.95,c.lw,.45);
+  rodape(x,c,pt(5.2),22.6,2.3)}},
+{id:'retro',nome:'Retrô',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'italic 700 '+pt(5.6)+'px Lora,Georgia,serif','pague com pix');
+  const mk=marcaTxt()||'Kombucha';x.fillStyle=K;x.textAlign='center';
+  const fm=ajusta(x,'400',RY,[mk],2.3,g.lw-5);x.fillText(mk,g.cx,1.3+fm*.8);const mw=x.measureText(mk).width,ly=1.3+fm*.45;
+  x.lineWidth=.14;for(const s of [-1,1]){const a=g.cx+s*(mw/2+.6),b=s<0?g.lx:g.rx;x.beginPath();x.moveTo(a,ly);x.lineTo(b+s*-.6,ly);x.stroke();losango(x,b+s*-.3,ly,.35)}
+  let y=1.3+fm*.8;if(marcaTxt()){x.font='italic 700 1.3px Lora,Georgia,serif';x.fillText('~ kombucha artesanal ~',g.cx,y+1.7);y+=1.7}
+  const n=sab.linhas.length,fs=ajusta(x,'400',AF,sab.linhas,n>1?2.6:4.0,g.lw-.4),lh=fs*1.0;
+  sab.linhas.forEach((l,i)=>x.fillText(l,g.cx,y+fs*.9+.5+i*lh));y+=fs*.9+.5+(n-1)*lh;
+  icones(x,sab,g.cx,g.lw,y+.9,16.6,4.4);
+  x.lineWidth=.12;x.beginPath();x.moveTo(g.lx+2,17.4);x.lineTo(g.rx-2,17.4);x.stroke();losango(x,g.cx,17.4,.4);
+  x.font='italic 700 '+pt(5.4)+'px Lora,Georgia,serif';x.fillText('feita em '+fmt(data),g.cx,19.6);
+  rodape(x,g,pt(5.3),22.4,2.35)}}
+];
+ESTILOS.push(...NOVOS);
+
 let est=ESTILOS.find(e=>e.id===mem('kb-estilo'))||ESTILOS[0];
 
 function desenha(x,sab,data,e){
@@ -695,7 +818,7 @@ preencheRod();montaSab();marcaE();render();
 if(IMPORTOU)msg('Ajustes trazidos do outro navegador.');
 /* ícone da tela de início no iPhone: pula para o Bluefy (sem os ajustes, para não apagar o que foi mudado lá) */
 if(!BT&&IOS&&SOZINHO&&mem('kb-bluefy')==='1'){msg('Abrindo no Bluefy…');setTimeout(()=>{location.href=bluefy(location.origin+location.pathname)},300)}
-if(document.fonts&&document.fonts.load)Promise.all(['italic 700 20px Lora','400 20px Arimo','700 20px Arimo','400 20px Caveat','700 20px Caveat','700 20px "Amatic SC"'].map(f=>document.fonts.load(f))).then(render,render);
+if(document.fonts&&document.fonts.load)Promise.all(['italic 700 20px Lora','400 20px Arimo','700 20px Arimo','400 20px Caveat','700 20px Caveat','700 20px "Amatic SC"','400 20px "Bebas Neue"','600 20px Fredoka','700 20px Fredoka','400 20px "Special Elite"','400 20px Rye','400 20px "Abril Fatface"'].map(f=>document.fonts.load(f))).then(render,render);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
