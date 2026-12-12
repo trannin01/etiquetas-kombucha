@@ -73,7 +73,9 @@ details.aj[open] summary::after{content:'−'}
 .ajc li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .ajc li.vazio{color:var(--mut);font-size:14px;border:0}
 #qrinfo{color:var(--ink);font-weight:600}
-#arq{position:absolute;width:1px;height:1px;opacity:0}
+#arq,#imgarq{position:absolute;width:1px;height:1px;opacity:0}
+.imgs p{color:var(--mut);font-size:14px;margin:0 0 10px}
+.imgs label.f{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-top:10px}
 .amsg{font-size:14px;min-height:1.4em;color:var(--ink)!important}
 .ver{margin-top:18px!important;font-size:12px!important}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
@@ -142,6 +144,18 @@ details.aj[open] summary::after{content:'−'}
 <div class="est" id="est"></div>
 </section>
 
+<section class="imgs">
+<h2>Imagem pronta (teste)</h2>
+<p>Imprime uma imagem qualquer no lugar da etiqueta de kombucha. A Niimbot B1 só imprime em <strong>preto e branco</strong>: a prévia lá em cima mostra como vai sair.</p>
+<div class="linha">
+<button class="sec" id="pietra" type="button">Morangolândia da Pietra</button>
+<label class="sec" for="imgarq">Escolher imagem<input type="file" id="imgarq" accept="image/*"></label>
+<button class="sec" id="imgx" type="button" hidden>Voltar para kombucha</button>
+</div>
+<label class="f" id="imgtomf" hidden>Tom da impressão<select id="imgtom"><option value="110">Mais claro</option><option value="140" selected>Normal</option><option value="170">Mais escuro</option></select></label>
+<p class="amsg" id="imgmsg" role="status"></p>
+</section>
+
 <section class="como">
 <h2>Como imprimir</h2>
 <p><strong>Direto pelo app:</strong> ligue a Niimbot B1, toque em <strong>Imprimir na Niimbot</strong>, escolha a quantidade e confirme. No iPhone isso só funciona abrindo o app pelo navegador <strong>Bluefy</strong> (o Safari não conversa com a impressora).</p>
@@ -190,7 +204,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 9 · dezembro de 2026</p>
+<p class="ver">Versão 10 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -655,7 +669,26 @@ function desenha(x,sab,data,e){
 function estThumbs(){ESTILOS.forEach(e=>{const c=document.querySelector('#e-'+e.id+' canvas');if(c)desenha(c.getContext('2d'),cur,inp.value,e)})}
 function cabecalho(){const c=$('logo'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(c.width/16,c.height/16);x.fillStyle=K;x.strokeStyle=K;pote(x,8,8.3,11.5);
   $('h1').textContent=marcaTxt()||'Etiquetas de kombucha'}
-function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs();cabecalho()}
+function render(){if(IMG)desenhaImg(cv);else desenha(cv.getContext('2d'),cur,inp.value);estThumbs();cabecalho()}
+/* Imagem pronta (teste): qualquer imagem vira preto e branco puro em pontos da impressora (8 por mm) */
+let IMG=null,IMGNOME='';
+function imgPB(){const c=document.createElement('canvas');c.width=W*DPM;c.height=H*DPM;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  const r=Math.max(c.width/IMG.naturalWidth,c.height/IMG.naturalHeight),w=IMG.naturalWidth*r,h=IMG.naturalHeight*r;
+  x.imageSmoothingQuality='high';x.drawImage(IMG,(c.width-w)/2,(c.height-h)/2,w,h);
+  const lim=+$('imgtom').value||140,im=x.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const a=d[i+3]/255,l=(.299*d[i]+.587*d[i+1]+.114*d[i+2])*a+255*(1-a),v=l<lim?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  x.putImageData(im,0,0);return c}
+function desenhaImg(dst){const x=dst.getContext('2d');x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage(imgPB(),0,0,dst.width,dst.height);x.imageSmoothingEnabled=true}
+function usaImg(src,nm){const i=new Image();
+  i.onload=()=>{IMG=i;IMGNOME=nm;$('imgx').hidden=false;$('imgtomf').hidden=false;render();
+    $('imgmsg').textContent='Usando "'+nm+'". Confira a prévia em preto e branco e toque em Imprimir.';window.scrollTo({top:0,behavior:'smooth'})};
+  i.onerror=()=>{$('imgmsg').textContent='Não consegui abrir essa imagem.'};i.src=src}
+$('pietra').addEventListener('click',()=>usaImg('pietra.jpg','Morangolândia da Pietra'));
+$('imgarq').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>usaImg(rd.result,f.name.replace(/\.[^.]+$/,''));rd.readAsDataURL(f)});
+$('imgtom').addEventListener('change',()=>{if(IMG)render()});
+$('imgx').addEventListener('click',()=>{IMG=null;$('imgx').hidden=true;$('imgtomf').hidden=true;$('imgmsg').textContent='';render()});
 
 /* botões de sabor */
 function thumb(c,z){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(c.width/W,c.height/H);const n=z.ic.length,ps=n===1?[25]:n===2?[16,34]:n===3?[10,25,40]:[8,19.3,30.7,42],sz=n<3?16:n===3?13:10.5;z.ic.forEach((f,i)=>f(x,ps[i],15,sz))}
@@ -702,11 +735,11 @@ $('rod0').addEventListener('click',()=>{ROD=Object.assign({},ROD0);mem('kb-rod',
 
 /* salvar: imagem em preto e branco puro, sem cinza */
 function pb(){
-  const c=document.createElement('canvas');c.width=W*PX;c.height=H*PX;const x=c.getContext('2d');desenha(x,cur,inp.value);
+  const c=document.createElement('canvas');c.width=W*PX;c.height=H*PX;const x=c.getContext('2d');if(IMG)desenhaImg(c);else desenha(x,cur,inp.value);
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3<150?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
   x.putImageData(im,0,0);return c}
-const nome=()=>'Etiqueta_Kombucha_'+cur.arq+'_'+arqDe(est.nome)+'_'+(inp.value||'sem-data')+'.png';
+const nome=()=>IMG?'Etiqueta_'+arqDe(IMGNOME)+'.png':'Etiqueta_Kombucha_'+cur.arq+'_'+arqDe(est.nome)+'_'+(inp.value||'sem-data')+'.png';
 function pngArquivo(){const c=pb(),u=c.toDataURL('image/png'),b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);
   for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return{c:c,f:new File([a],nome(),{type:'image/png'})}}
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -715,7 +748,7 @@ const msg=t=>{$('msg').textContent=t};
 let ocupado=false;
 $('salvar').addEventListener('click',async()=>{
   if(ocupado)return;
-  if(!inp.value){msg('Escolha a data de produção.');return}
+  if(!inp.value&&!IMG){msg('Escolha a data de produção.');return}
   let r;try{r=pngArquivo()}catch(e){msg('Não consegui montar a imagem. Toque de novo.');return}
   if(TOQUE&&navigator.share&&navigator.canShare){
     let pode=false;try{pode=navigator.canShare({files:[r.f]})}catch(e){}
@@ -749,7 +782,7 @@ $('menos').addEventListener('click',()=>{if(qtd>1)qtd--;mostraQ()});
 $('mais').addEventListener('click',()=>{if(qtd<50)qtd++;mostraQ()});
 /* etiqueta em pontos da impressora (8 por mm), preto e branco puro, cortada na largura da cabeça de impressão */
 function imgNiimbot(larg){
-  const c=document.createElement('canvas');c.width=W*DPM;c.height=H*DPM;desenha(c.getContext('2d'),cur,inp.value);
+  const c=IMG?imgPB():document.createElement('canvas');if(!IMG){c.width=W*DPM;c.height=H*DPM;desenha(c.getContext('2d'),cur,inp.value)}
   const w=Math.min(larg,c.width),o=document.createElement('canvas');o.width=w;o.height=c.height;
   const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,o.height);x.drawImage(c,-Math.round((c.width-w)/2),0);
   const im=x.getImageData(0,0,w,o.height),d=im.data;
@@ -771,7 +804,7 @@ function erroTxt(e){const t=String(e&&(e.message||e)||'');
   return'Não deu certo: '+t}
 async function imprime(){
   if(imprimindo)return;
-  if(!inp.value){ist('Escolha a data de produção primeiro.');return}
+  if(!inp.value&&!IMG){ist('Escolha a data de produção primeiro.');return}
   if(!window.niimbluelib){ist('A parte da impressora não carregou. Abra o app com internet e tente de novo.');return}
   imprimindo=true;$('impok').disabled=true;mostraQ();
   let t=null;
@@ -788,7 +821,7 @@ async function imprime(){
   finally{if(t){try{await t.printEnd()}catch(e){}}imprimindo=false;$('impok').disabled=false;mostraQ()}}
 $('imprimir').addEventListener('click',()=>{
   if(!BT){$('blumsg').textContent='';$('blu').hidden=false;return}
-  if(!inp.value){msg('Escolha a data de produção.');return}
+  if(!inp.value&&!IMG){msg('Escolha a data de produção.');return}
   ist(cli&&cli.isConnected()?'Impressora conectada.':'');mostraQ();$('imp').hidden=false});
 $('impok').addEventListener('click',imprime);
 $('impx').addEventListener('click',()=>{if(!imprimindo)$('imp').hidden=true});
