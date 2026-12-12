@@ -12,14 +12,27 @@ Endereço: https://trannin01.github.io/etiquetas-kombucha/
 
 ## Usar
 
-1. Escolha o sabor, a data de produção e o estilo.
-2. Toque em **Salvar etiqueta** e em **Salvar Imagem** (vai para as Fotos).
-3. No app Niimbot, crie uma etiqueta 50 × 30 mm, toque em **Imagem**, escolha a foto e estique até ocupar a etiqueta inteira.
+Escolha o sabor, a data de produção e o estilo. Depois:
+
+### Imprimir direto (Bluetooth)
+
+1. No iPhone, abra o app pelo navegador **Bluefy** (grátis na App Store). O Safari não tem Bluetooth para páginas web.
+   No Android ou no computador, o Chrome serve.
+2. Ligue a Niimbot B1 e toque em **Imprimir na Niimbot**.
+3. Escolha a quantidade e toque em **Imprimir**. Na primeira vez, escolha a **B1** na lista.
+
+Para levar os ajustes do Safari para o Bluefy: **Ajustes → Copiar link com meus ajustes** e abra o link no Bluefy.
+
+### Pelo app Niimbot
+
+1. Toque em **Salvar etiqueta** e em **Salvar Imagem** (vai para as Fotos).
+2. No app Niimbot, crie uma etiqueta 50 × 30 mm, toque em **Imagem**, escolha a foto e estique até ocupar a etiqueta inteira.
 
 Em **Ajustes** dá para mudar preço, nome, chave Pix, telefone, trocar o QR Code Pix e adicionar sabores novos. Tudo fica guardado no próprio celular.
 
 ## Arquivos
 
 - `index.html`: o aplicativo inteiro.
+- `lib/niimbluelib-0.50.0.min.js`: biblioteca aberta [niimbluelib](https://github.com/MultiMote/niimbluelib) (MIT) que conversa com a impressora por Bluetooth.
 - `sw.js`: guarda o aplicativo no celular para abrir sem internet. Ao mudar algo, suba o número em `APP` (`kb-app-1` → `kb-app-2`).
 - `manifest.webmanifest` e `icon-*.png`: nome e ícone na tela inicial.
