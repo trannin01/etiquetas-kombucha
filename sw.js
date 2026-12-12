@@ -1,5 +1,5 @@
 /* Guarda o aplicativo no celular para abrir mesmo sem internet. */
-const APP='kb-app-10';
+const APP='kb-app-11';
 const EXT='kb-ext-1';
 const BASE=['./','index.html','lib/niimbluelib-0.50.0.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','pietra.jpg'];
 
