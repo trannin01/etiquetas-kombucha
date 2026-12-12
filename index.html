@@ -190,7 +190,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 8 · dezembro de 2026</p>
+<p class="ver">Versão 9 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -424,7 +424,9 @@ inp.value=hoje();
 const fmt=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y};
 
 const AR='Arimo,Arial,sans-serif',CV='Caveat,cursive',AM='"Amatic SC",cursive';
-function qrDraw(x,qx,qy,qs){const c=qs/N;x.fillStyle=K;QR.forEach((row,r)=>{for(let k=0;k<N;k++)if(row[k]==='1')x.fillRect(qx+k*c,qy+r*c,c+.004,c+.004)})}
+/* QR: cada borda de quadradinho cai num ponto inteiro da impressora (8 por mm), mesmo quando o quadradinho não tem um número inteiro de pontos */
+function qrDraw(x,qx,qy,qs){const c=qs/N,sn=v=>Math.round(v*8)/8;x.fillStyle=K;
+  QR.forEach((row,r)=>{const y0=sn(qy+r*c),y1=sn(qy+(r+1)*c);for(let k=0;k<N;k++)if(row[k]==='1'){const x0=sn(qx+k*c),x1=sn(qx+(k+1)*c);x.fillRect(x0,y0,x1-x0+.004,y1-y0+.004)}})}
 function ajusta(x,peso,fam,ls,fs,mw){x.font=peso+' '+fs+'px '+fam;const w=Math.max.apply(null,ls.map(l=>x.measureText(l).width));if(w>mw)fs*=mw/w;x.font=peso+' '+fs+'px '+fam;return fs}
 function icones(x,sab,cx,lw,t0,t1,max){const n=sab.ic.length,esc=n<3?1:n===3?.8:.66,s=Math.min(max,t1-t0)*esc,cy=(t0+t1)/2;
   const passo=n===2?lw*.4:n===3?lw*.3:lw*.235;
@@ -553,20 +555,25 @@ function logoCris(x,x0,y0,h,mw){const [pq,gd]=partesMarca(),ps=h*.98;
   const ly=y0+h*.96;x.lineWidth=Math.max(.2,h*.035);x.beginPath();x.moveTo(tx,ly);for(let xx=tx;xx<=tx+bw-h*.12;xx+=.2)x.lineTo(xx,ly+Math.sin((xx-tx)/(h*.18))*h*.03);x.stroke();
   folha(x,tx+bw-h*.1,ly-h*.02,h*.2,-.5,true);x.fillStyle=K;x.strokeStyle=K}
 const NOVOS=[
-{id:'selo',nome:'Da Cris',f(x,sab,data,g){
-  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
-  const cx=g.cx;logoCris(x,g.lx-.2,1.0,7.6,g.lw+.2);
+{id:'selo',nome:'Da Cris',f(x,sab,data,g0){
+  /* QR menor (14,5 mm) e mais margem em cima: a sobra vai para a marca */
+  x.translate(0,.4);
+  const qs=14.5,qx=Math.round((W-2.2-qs)*8)/8,qy=3,g=col({qs:qs,qx:qx,qy:qy,bx:qx+qs/2,by:qy+qs,lx:1.6},qx-1.5);
+  qrDraw(x,g.qx,g.qy,g.qs);x.fillStyle=K;
+  linhaTxt(x,'400',BB,pt(7.4),'PAGUE COM PIX',g.bx,g.by+2.9,qs);
+  const pr=precoTxt(ROD.preco);if(pr)linhaTxt(x,'700',AR,pt(11),pr,g.bx,g.by+7.6,qs-1);
+  const cx=g.cx;logoCris(x,g.lx-.2,3.35,10.5,g.lw+.2);
   /* faixa com o sabor */
-  const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length,y0=10.0,h=n>1?4.2:3.4,x0=g.lx+1.3,x1=g.rx-1.3;
+  const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length,y0=14.3,h=n>1?4.2:3.4,x0=g.lx+1.3,x1=g.rx-1.3;
   x.fillStyle=K;for(const [a,dir] of [[g.lx,1],[g.rx,-1]]){x.beginPath();x.moveTo(a,y0+.7);x.lineTo(a+dir*2.4,y0+.7);x.lineTo(a+dir*2.4,y0+h+.7);x.lineTo(a,y0+h+.7);x.lineTo(a+dir*.9,y0+.7+h/2);x.closePath();x.fill()}
   x.fillRect(x0,y0,x1-x0,h);
   x.fillStyle=Wt;x.textAlign='center';
   const f2=ajusta(x,'400',BB,ls,n>1?1.95:2.9,x1-x0-.8);ls.forEach((l,i)=>x.fillText(l,cx,y0+h/2+f2*.36+(i-(n-1)/2)*f2*.98));
-  x.fillStyle=K;const t0=y0+h+1.3,t1=19.6;icones(x,sab,cx,g.lw,t0,t1,4.4);
-  linhaTxt(x,'400',BB,pt(6.8),'FEITA EM '+fmt(data),cx,21.9,g.lw);
-  /* o nome já está no logo: aqui só Pix e telefone */
-  const L=[ROD.pix?'PIX '+ROD.pix:'',ROD.tel].filter(t=>t&&String(t).trim());x.textAlign='center';
-  if(L.length){ajusta(x,'400',AR,L,pt(6.2),g.lw);L.forEach((t,i)=>x.fillText(t,cx,24.7+i*2.6))}}},
+  x.fillStyle=K;const t0=y0+h+1.0,t1=21.7;icones(x,sab,cx,g.lw,t0,t1,4);
+  linhaTxt(x,'400',BB,pt(6.8),'FEITA EM '+fmt(data),cx,23.9,g.lw);
+  /* o nome já está no logo: aqui só Pix e telefone, numa linha */
+  const L=[ROD.pix?'PIX '+ROD.pix:'',ROD.tel].filter(t=>t&&String(t).trim());
+  if(L.length)linhaTxt(x,'400',AR,pt(6.4),L.join('   '),cx,26.8,g.lw-2.4)}},
 {id:'faixa',nome:'Faixa',f(x,sab,data,g){
   qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
   const sw=5.9;x.fillStyle=K;x.fillRect(0,0,sw,H);
