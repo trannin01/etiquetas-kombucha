@@ -1,5 +1,5 @@
 /* Guarda o aplicativo no celular para abrir mesmo sem internet. */
-const APP='kb-app-2';
+const APP='kb-app-3';
 const EXT='kb-ext-1';
 const BASE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 

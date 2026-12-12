@@ -41,7 +41,7 @@ h2{font-size:14px;font-weight:700;margin:0 0 10px;text-transform:uppercase;lette
 .prev{background:var(--card);border-radius:16px;padding:12px}
 #c{display:block;width:100%;height:auto;aspect-ratio:5/3;background:#fff;border-radius:8px;box-shadow:0 1px 8px #0002}
 .sab{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sab button{display:flex;align-items:center;gap:10px;padding:10px;min-height:68px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:left;font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.sab button{display:flex;align-items:center;gap:10px;padding:10px;min-height:68px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:left;font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .sab button[aria-pressed=true],.est button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .sab canvas{width:48px;height:28px;flex:none;background:#fff;border-radius:6px}
 .dt{display:flex;gap:10px}
@@ -158,7 +158,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 2 · dezembro de 2026</p>
+<p class="ver">Versão 3 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -363,77 +363,78 @@ function galhoLinha(x,x0,x1,y,folhas){x.lineWidth=.2;x.strokeStyle=K;x.beginPath
   if(folhas)for(let xx=x0+2.2,i=0;xx<x1-1.5;xx+=3.4,i++){const yy=y+Math.sin((xx-x0)/2.6)*.28,up=i%2?1:-1;folha(x,xx,yy,1.5,up*-0.7,true)}}
 function raminho(x,cx,cy,s,ang,esp){x.save();x.translate(cx,cy);x.rotate(ang);if(esp)x.scale(-1,1);x.lineWidth=.18;x.strokeStyle=K;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(s*.5,-s*.12,s,0);x.stroke();
   for(const t of [.3,.6]){folha(x,s*t,-s*.06*Math.sin(t*3),s*.38,-.9,true);folha(x,s*t,-s*.06*Math.sin(t*3),s*.38,.9,true)}folha(x,s*.95,0,s*.4,0,true);x.restore()}
-function rodape(x,fs,x0,x1,y1,y2){
-  const L=[ROD.nome||'',ROD.pix?'PIX:'+ROD.pix:''],R=[precoTxt(ROD.preco),ROD.tel||''];
-  x.fillStyle=K;x.font=fs+'px '+AR;
-  const w=t=>t?x.measureText(t).width:0,need=Math.max(w(L[0])+w(R[0]),w(L[1])+w(R[1]))+1.2;
-  if(need>x1-x0){fs*=(x1-x0)/need;x.font=fs+'px '+AR}
-  x.textAlign='left';if(L[0])x.fillText(L[0],x0,y1);if(L[1])x.fillText(L[1],x0,y2);
-  x.textAlign='right';if(R[0])x.fillText(R[0],x1,y1);if(R[1])x.fillText(R[1],x1,y2)}
+/* Geometria comum: QR grande à direita, cada quadradinho do QR com um número inteiro de pontos da Niimbot B1 (8 pontos/mm). */
+const DPM=8;
+function geo(){
+  const m=Math.max(2,Math.min(4,Math.floor(196/N)));   /* até 24,5 mm de QR */
+  const qs=N*m/DPM,qx=Math.round((W-1.25-qs)*DPM)/DPM,qy=1;
+  return col({m:m,qs:qs,qx:qx,qy:qy,bx:qx+qs/2,by:qy+qs,lx:1.6},qx-1.4)}
+function col(g,rx){const o=Object.assign({},g);o.rx=rx;o.lw=rx-o.lx;o.cx=(o.lx+rx)/2;return o}
+/* embaixo do QR: "pague com pix" e o preço em destaque */
+function sobQR(x,g,fonte,texto){x.fillStyle=K;const y=Math.min(28.7,g.by+3.2),p=precoTxt(ROD.preco);
+  if(!p){x.textAlign='center';x.font=fonte;x.fillText(texto,g.bx,y);return}
+  x.font='700 '+pt(8)+'px '+AR;let pw=x.measureText(p).width;if(pw>g.qs*.55){x.font='700 '+pt(8)*g.qs*.55/pw+'px '+AR;pw=g.qs*.55}
+  x.textAlign='right';x.fillText(p,g.qx+g.qs,y);
+  x.font=fonte;const tw=x.measureText(texto).width,mw=g.qs-pw-1;if(tw>mw)x.font=fonte.replace(/[\d.]+px/,m=>parseFloat(m)*mw/tw+'px');
+  x.textAlign='left';x.fillText(texto,g.qx,y)}
+/* rodapé na coluna da esquerda: nome, Pix e telefone */
+function rodape(x,g,fs,y0,lh){
+  const L=[ROD.nome,ROD.pix?'PIX '+ROD.pix:'',ROD.tel].filter(t=>t&&String(t).trim());
+  if(!L.length)return;x.fillStyle=K;x.textAlign='left';ajusta(x,'400',AR,L,fs,g.lw);
+  L.forEach((t,i)=>x.fillText(t,g.lx,y0+i*lh))}
+function linhaTxt(x,peso,fam,fs,t,cx,y,mw){ajusta(x,peso,fam,[t],fs,mw);x.textAlign='center';x.fillText(t,cx,y)}
 
 const ESTILOS=[
-{id:'classico',nome:'Clássico',f(x,sab,data){
-  const qs=15,qx=W-1.6-qs,qy=1.6;qrDraw(x,qx,qy,qs);
-  x.textAlign='center';x.textBaseline='alphabetic';
-  x.font='700 '+pt(4.2)+'px '+AR;x.fillText('PAGUE COM PIX',qx+qs/2,qy+qs+1.9);
-  const lx=1.8,lw=qx-2-lx,cx=lx+lw/2,ls=['kombucha'].concat(sab.linhas);
-  const fs=ajusta(x,'italic 700','Lora,Georgia,serif',ls,ls.length>2?2.85:pt(9),lw-.6),lh=fs*1.08,top=1.9;
-  ls.forEach((l,i)=>x.fillText(l,cx,top+fs*.8+i*lh));
-  icones(x,sab,cx,lw,top+ls.length*lh+.4,16.3,5);
-  x.textAlign='center';x.font=pt(4.6)+'px '+AR;x.fillText('Data de produção: '+fmt(data),cx,18.1);
-  x.lineWidth=pt(.4);x.beginPath();x.moveTo(1.8,19.6);x.lineTo(W-1.8,19.6);x.stroke();
-  rodape(x,pt(6.3),2,W-2,23.1,26.8)}},
-{id:'galho',nome:'Galho',f(x,sab,data){
-  const qs=15,qx=W-1.6-qs,qy=1.4;qrDraw(x,qx,qy,qs);
-  x.textAlign='center';x.textBaseline='alphabetic';
-  x.font='700 '+pt(7)+'px '+CV;x.fillText('pague com pix',qx+qs/2,qy+qs+2.3);
-  const lx=1.6,lw=qx-1.8-lx,cx=lx+lw/2;
-  x.font='400 '+pt(8.5)+'px '+CV;x.fillText('kombucha',cx,4.4);const kw=x.measureText('kombucha').width;
-  folha(x,cx-kw/2-.6,3.4,1.6,Math.PI+.35,true);folha(x,cx+kw/2+.6,3.4,1.6,-.35,true);
-  const fs=ajusta(x,'700',CV,sab.linhas,sab.linhas.length>1?pt(10.5):pt(13),lw-.4),lh=fs*.92;
-  sab.linhas.forEach((l,i)=>x.fillText(l,cx,4.4+fs*.95+i*lh));
-  icones(x,sab,cx,lw,4.4+fs*.95+(sab.linhas.length-1)*lh+1,16.4,5.2);
-  x.textAlign='center';x.font='700 '+pt(6.8)+'px '+CV;x.fillText('produzido em '+fmt(data),cx,18.6);
-  galhoLinha(x,1.8,W-1.8,20.3,true);
-  rodape(x,pt(6),2,W-2,23.9,27.3)}},
-{id:'carimbo',nome:'Carimbo',f(x,sab,data){
-  x.lineWidth=.3;x.strokeStyle=K;x.beginPath();x.roundRect(.9,.9,W-1.8,H-1.8,2.2);x.stroke();
-  const qs=13.8,qx=W-2.3-qs,qy=2.3;qrDraw(x,qx,qy,qs);
-  x.textAlign='center';x.textBaseline='alphabetic';
-  x.font='700 '+pt(8)+'px '+AM;x.fillText('PAGUE COM PIX',qx+qs/2,qy+qs+2.5);
-  const lx=2.4,lw=qx-1.6-lx,cx=lx+lw/2;
-  x.font='700 '+pt(9)+'px '+AM;x.fillText('KOMBUCHA',cx,5.1);const kw=x.measureText('KOMBUCHA').width;
-  raminho(x,cx-kw/2-.7,4.1,3,Math.PI,false);raminho(x,cx+kw/2+.7,4.1,3,0,false);
+{id:'classico',nome:'Clássico',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'700 '+pt(4.4)+'px '+AR,'PAGUE COM PIX');
+  x.textAlign='center';const ls=['kombucha'].concat(sab.linhas);
+  const fs=ajusta(x,'italic 700','Lora,Georgia,serif',ls,ls.length>2?2.7:pt(8.5),g.lw-.4),lh=fs*1.08,top=1.4;
+  ls.forEach((l,i)=>x.fillText(l,g.cx,top+fs*.8+i*lh));
+  icones(x,sab,g.cx,g.lw,top+ls.length*lh+.3,16.6,4.6);
+  linhaTxt(x,'400',AR,pt(4.4),'Produção: '+fmt(data),g.cx,18.4,g.lw);
+  x.lineWidth=pt(.4);x.beginPath();x.moveTo(g.lx,19.8);x.lineTo(g.rx,19.8);x.stroke();
+  rodape(x,g,pt(5.8),22.5,2.6)}},
+{id:'galho',nome:'Galho',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'700 '+pt(6.6)+'px '+CV,'pague com pix');
+  x.textAlign='center';x.font='400 '+pt(8)+'px '+CV;x.fillText('kombucha',g.cx,3.9);const kw=x.measureText('kombucha').width;
+  folha(x,g.cx-kw/2-.5,2.9,1.4,Math.PI+.35,true);folha(x,g.cx+kw/2+.5,2.9,1.4,-.35,true);
+  const n=sab.linhas.length,fs=ajusta(x,'700',CV,sab.linhas,n>1?pt(10):pt(12.5),g.lw-.4),lh=fs*.92;
+  sab.linhas.forEach((l,i)=>x.fillText(l,g.cx,3.9+fs*.95+i*lh));
+  icones(x,sab,g.cx,g.lw,3.9+fs*.95+(n-1)*lh+.9,16.8,4.8);
+  linhaTxt(x,'700',CV,pt(6.4),'produzido em '+fmt(data),g.cx,18.6,g.lw);
+  galhoLinha(x,g.lx,g.rx,20.2,true);
+  rodape(x,g,pt(5.6),22.9,2.45)}},
+{id:'carimbo',nome:'Carimbo',f(x,sab,data,g0){
+  const g=col(Object.assign({},g0,{lx:2}),g0.qx-1.9);
+  x.lineWidth=.3;x.strokeStyle=K;x.beginPath();x.roundRect(.8,.8,g0.qx-1.1-.8,28.4,2);x.stroke();
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'700 '+pt(7.6)+'px '+AM,'PAGUE COM PIX');
+  x.textAlign='center';x.font='700 '+pt(8.5)+'px '+AM;x.fillText('KOMBUCHA',g.cx,4.6);const kw=x.measureText('KOMBUCHA').width;
+  raminho(x,g.cx-kw/2-.6,3.7,2.6,Math.PI,false);raminho(x,g.cx+kw/2+.6,3.7,2.6,0,false);
   const ls=sab.linhas.map(l=>l.toUpperCase());
-  const fs=ajusta(x,'700',AM,ls,ls.length>1?pt(10.5):pt(16),lw-.4),lh=fs*.86;
-  ls.forEach((l,i)=>x.fillText(l,cx,5.1+fs*.92+i*lh));
-  icones(x,sab,cx,lw,5.1+fs*.92+(ls.length-1)*lh+.9,16.6,4.8);
-  x.textAlign='center';x.font='700 '+pt(8)+'px '+AM;x.fillText('FEITO EM '+fmt(data),cx,18.9);
-  x.setLineDash([.5,.55]);x.lineWidth=.22;x.beginPath();x.moveTo(2.4,20.4);x.lineTo(W-2.4,20.4);x.stroke();x.setLineDash([]);
-  rodape(x,pt(5.7),2.6,W-2.6,23.7,26.9)}},
-{id:'folhas',nome:'Folhas',f(x,sab,data){
-  const qs=14,qx=W-2.6-qs,qy=2.2;
-  x.lineWidth=.22;x.strokeStyle=K;x.beginPath();x.roundRect(qx-1,qy-1,qs+2,qs+2,1.6);x.stroke();qrDraw(x,qx,qy,qs);
-  folha(x,qx-1.2,qy+qs+1.2,2.2,Math.PI*.78,false);
-  x.textAlign='center';x.textBaseline='alphabetic';
-  x.font='700 '+pt(7)+'px '+CV;x.fillText('pague com pix',qx+qs/2,qy+qs+3.3);
-  const lx=1.8,lw=qx-2.6-lx,cx=lx+lw/2;
-  raminho(x,1.4,1.6,4.2,.55,false);
-  const fs=ajusta(x,'700',CV,sab.linhas,sab.linhas.length>1?pt(10.5):pt(13.5),lw-.4),lh=fs*.92;
-  const n=sab.linhas.length,yk=15.6,yl=yk-pt(8)*.95-(n-1)*lh;
-  icones(x,sab,cx,lw,1.4,yl-fs*.8-.4,6.2);
-  x.textAlign='center';sab.linhas.forEach((l,i)=>{x.font='700 '+fs+'px '+CV;x.fillText(l,cx,yl+i*lh)});
-  x.font='400 '+pt(8)+'px '+CV;x.fillText('~ kombucha ~',cx,yk);
-  x.font='400 '+pt(6.5)+'px '+CV;x.fillText('feita em '+fmt(data),cx,18.9);
-  galhoLinha(x,1.8,W-1.8,20.5,false);
-  rodape(x,pt(6),2,W-2,23.9,27.3)}}
+  const fs=ajusta(x,'700',AM,ls,ls.length>1?pt(10):pt(15),g.lw-.4),lh=fs*.86;
+  ls.forEach((l,i)=>x.fillText(l,g.cx,4.6+fs*.92+i*lh));
+  icones(x,sab,g.cx,g.lw,4.6+fs*.92+(ls.length-1)*lh+.9,16.9,4.4);
+  linhaTxt(x,'700',AM,pt(7.6),'FEITO EM '+fmt(data),g.cx,18.8,g.lw);
+  x.setLineDash([.5,.55]);x.lineWidth=.22;x.beginPath();x.moveTo(g.lx,20.1);x.lineTo(g.rx,20.1);x.stroke();x.setLineDash([]);
+  rodape(x,g,pt(5.4),22.6,2.45)}},
+{id:'folhas',nome:'Folhas',f(x,sab,data,g){
+  qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'700 '+pt(6.6)+'px '+CV,'pague com pix');
+  raminho(x,1.2,1.4,3.6,.55,false);
+  const n=sab.linhas.length,fs=ajusta(x,'700',CV,sab.linhas,n>1?pt(10):pt(13),g.lw-.4),lh=fs*.92;
+  const yk=15.4,yl=yk-pt(8)*.95-(n-1)*lh;
+  icones(x,sab,g.cx,g.lw,1.6,yl-fs*.8-.4,5.6);
+  x.textAlign='center';sab.linhas.forEach((l,i)=>{x.font='700 '+fs+'px '+CV;x.fillText(l,g.cx,yl+i*lh)});
+  x.font='400 '+pt(8)+'px '+CV;x.fillText('~ kombucha ~',g.cx,yk);
+  linhaTxt(x,'400',CV,pt(6.4),'feita em '+fmt(data),g.cx,18.5,g.lw);
+  galhoLinha(x,g.lx,g.rx,20.1,false);
+  rodape(x,g,pt(5.6),22.8,2.45)}}
 ];
 let est=ESTILOS.find(e=>e.id===mem('kb-estilo'))||ESTILOS[0];
 
 function desenha(x,sab,data,e){
   x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,x.canvas.width,x.canvas.height);
   x.scale(x.canvas.width/W,x.canvas.height/H);x.fillStyle=K;x.strokeStyle=K;
-  (e||est).f(x,sab,data);x.restore()}
+  (e||est).f(x,sab,data,geo());x.restore()}
 function estThumbs(){ESTILOS.forEach(e=>{const c=document.querySelector('#e-'+e.id+' canvas');if(c)desenha(c.getContext('2d'),cur,inp.value,e)})}
 function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs()}
 
@@ -516,6 +517,7 @@ function matriz(t){if(!window.qrcode)throw new Error('lib');qrcode.stringToBytes
   const q=qrcode(0,'M');q.addData(t,'Byte');q.make();const n=q.getModuleCount(),m=[];
   for(let r=0;r<n;r++){let s='';for(let c=0;c<n;c++)s+=q.isDark(r,c)?'1':'0';m.push(s)}return m}
 const qmsg=t=>{$('qrmsg').textContent=t};
+const avisoQR=()=>Math.floor(196/N)<3?' Atenção: esse código é muito longo e o QR sai pequeno; teste a leitura antes de imprimir muitas.':'';
 function aplica(t,salva){t=t.trim();
   if(t===PAD){QR=QR0;N=QR0.length;QRT=PAD}
   else{let m;try{m=matriz(t)}catch(e){qmsg('Não foi possível gerar o QR agora. Abra o app com internet e tente de novo.');return false}QR=m;N=m.length;QRT=t}
@@ -524,7 +526,7 @@ function aplica(t,salva){t=t.trim();
   render();return true}
 $('usar').addEventListener('click',()=>{const t=$('cc').value.replace(/[\r\n\t]+/g,'').trim();
   if(!t){qmsg('Cole o código Pix Copia e Cola primeiro.');return}
-  if(aplica(t,true))qmsg(t.startsWith('000201')?'QR atualizado.':'QR atualizado, mas o código não parece ser Pix. Confira antes de imprimir.')});
+  if(aplica(t,true))qmsg((t.startsWith('000201')?'QR atualizado.':'QR atualizado, mas o código não parece ser Pix. Confira antes de imprimir.')+avisoQR())});
 $('padrao').addEventListener('click',()=>{aplica(PAD,true);$('cc').value='';qmsg('QR original de volta.')});
 $('arq').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(!window.jsQR){qmsg('Leitor de QR indisponível agora; use o Copia e Cola.');return}
@@ -534,7 +536,7 @@ $('arq').addEventListener('change',e=>{const f=e.target.files[0];e.target.value=
       const d=x.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data){ok=r.data;break}}
     URL.revokeObjectURL(u);
     if(!ok){qmsg('Não encontrei um QR nessa foto. Tente um print mais de perto, só do QR.');return}
-    $('cc').value=ok;if(aplica(ok,true))qmsg(ok.startsWith('000201')?'QR lido da foto e aplicado.':'QR lido, mas não parece ser Pix. Confira antes de imprimir.')};
+    $('cc').value=ok;if(aplica(ok,true))qmsg((ok.startsWith('000201')?'QR lido da foto e aplicado.':'QR lido, mas não parece ser Pix. Confira antes de imprimir.')+avisoQR())};
   img.onerror=()=>{URL.revokeObjectURL(u);qmsg('Não consegui abrir essa foto.')};img.src=u});
 
 /* aviso para instalar no iPhone */
