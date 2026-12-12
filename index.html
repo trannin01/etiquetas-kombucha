@@ -158,7 +158,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 1 · dezembro de 2026</p>
+<p class="ver">Versão 2 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -240,6 +240,60 @@ function gengibre(x,cx,cy,s){
   for(const e of [[0,.1,.46,.15,-.12],[-.26,-.08,.1,.2,-.35],[.06,-.12,.09,.19,.2],[.3,-.04,.08,.15,.6],[-.44,.2,.08,.1,.3]]){x.beginPath();x.ellipse(e[0],e[1],e[2],e[3],e[4],0,7);x.fill()}
   x.strokeStyle=Wt;x.lineWidth=.03;for(const a of [-.18,.12,.3]){x.beginPath();x.moveTo(a,.0+(a*-.12));x.quadraticCurveTo(a+.03,.1,a,.2-(a*.12));x.stroke()}
   x.restore()}
+/* uva: modo 'preta' (cheia), 'verde' (vazada) ou 'rose' (vazada com ponto) */
+function uvaCacho(x,cx,cy,s,modo){
+  x.save();x.translate(cx,cy);x.scale(s,s);
+  x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(0,-.24);x.quadraticCurveTo(.02,-.38,-.04,-.5);x.stroke();
+  x.fillStyle=K;x.beginPath();x.ellipse(.17,-.38,.16,.07,-.35,0,7);x.fill();
+  const rows=[[-.19,4],[-.01,3],[.17,2],[.35,1]],r=.1,sp=.2;
+  for(const [y,n] of rows)for(let i=0;i<n;i++){const xx=(i-(n-1)/2)*sp;x.beginPath();x.arc(xx,y,r,0,7);
+    if(modo==='preta'){x.fillStyle=K;x.fill();x.strokeStyle=Wt;x.lineWidth=.025;x.stroke()}
+    else{x.fillStyle=Wt;x.fill();x.strokeStyle=K;x.lineWidth=.035;x.stroke();if(modo==='rose'){x.fillStyle=K;x.beginPath();x.arc(xx,y,.035,0,7);x.fill()}}}
+  x.restore()}
+const uva=(x,cx,cy,s)=>uvaCacho(x,cx,cy,s,'preta');
+const uvaVerde=(x,cx,cy,s)=>uvaCacho(x,cx,cy,s,'verde');
+const uvaRose=(x,cx,cy,s)=>uvaCacho(x,cx,cy,s,'rose');
+function goiaba(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=K;
+  x.beginPath();x.arc(0,.03,.45,0,7);x.fill();x.fillStyle=Wt;x.beginPath();x.arc(0,.03,.37,0,7);x.fill();
+  x.fillStyle=K;x.beginPath();x.arc(0,.03,.25,0,7);x.fill();
+  x.fillStyle=Wt;for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.ellipse(.14*Math.cos(a),.03+.14*Math.sin(a),.03,.045,a,0,7);x.fill()}
+  x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(0,-.42);x.lineTo(.04,-.52);x.stroke();
+  x.restore()}
+function laranja(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=K;
+  x.beginPath();x.arc(0,.07,.41,0,7);x.fill();
+  x.fillStyle=Wt;x.beginPath();x.ellipse(-.18,-.06,.06,.12,.5,0,7);x.fill();
+  for(const [a,b] of [[.12,.2],[.22,.02],[.02,.3],[-.12,.22],[.2,.3]]){x.beginPath();x.arc(a,b,.022,0,7);x.fill()}
+  x.fillStyle=K;x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(0,-.32);x.lineTo(0,-.42);x.stroke();
+  x.beginPath();x.ellipse(.15,-.42,.15,.06,-.3,0,7);x.fill();
+  x.restore()}
+function pessego(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=K;
+  x.beginPath();x.moveTo(0,-.3);x.bezierCurveTo(-.3,-.42,-.5,-.1,-.42,.12);x.bezierCurveTo(-.34,.38,-.12,.48,0,.47);
+  x.bezierCurveTo(.12,.48,.34,.38,.42,.12);x.bezierCurveTo(.5,-.1,.3,-.42,0,-.3);x.fill();
+  x.strokeStyle=Wt;x.lineWidth=.04;x.beginPath();x.moveTo(-.02,-.26);x.quadraticCurveTo(-.2,.08,-.06,.42);x.stroke();
+  x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(0,-.3);x.lineTo(.02,-.42);x.stroke();
+  x.fillStyle=K;x.beginPath();x.ellipse(.17,-.45,.16,.06,-.25,0,7);x.fill();x.beginPath();x.ellipse(-.12,-.46,.12,.05,.35,0,7);x.fill();
+  x.restore()}
+function manga(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=K;
+  x.beginPath();x.moveTo(-.08,-.4);x.bezierCurveTo(.34,-.46,.5,.08,.22,.36);x.bezierCurveTo(.02,.52,-.38,.42,-.41,.06);
+  x.bezierCurveTo(-.43,-.2,-.3,-.37,-.08,-.4);x.fill();
+  x.fillStyle=Wt;x.beginPath();x.ellipse(-.2,.02,.05,.14,.25,0,7);x.fill();
+  x.fillStyle=K;x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(-.04,-.4);x.lineTo(-.02,-.5);x.stroke();
+  x.beginPath();x.ellipse(.14,-.5,.17,.055,-.15,0,7);x.fill();
+  x.restore()}
+function morango(x,cx,cy,s){
+  x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=K;
+  x.beginPath();x.moveTo(0,.48);x.bezierCurveTo(-.3,.32,-.44,.02,-.37,-.17);x.bezierCurveTo(-.3,-.33,-.1,-.32,0,-.27);
+  x.bezierCurveTo(.1,-.32,.3,-.33,.37,-.17);x.bezierCurveTo(.44,.02,.3,.32,0,.48);x.fill();
+  x.fillStyle=Wt;for(const [a,b] of [[-.2,-.08],[0,-.1],[.2,-.08],[-.12,.08],[.1,.08],[-.22,.08],[0,.22],[.2,.08],[-.1,.3],[.1,.3]])
+    {x.beginPath();x.ellipse(a,b,.022,.035,0,0,7);x.fill()}
+  x.fillStyle=K;x.strokeStyle=Wt;x.lineWidth=.03;
+  for(const a of [-.55,-.15,.25,.65]){x.beginPath();x.ellipse(.17*Math.sin(a),-.31,.15,.05,a*.6,0,7);x.fill();x.stroke()}
+  x.strokeStyle=K;x.lineWidth=.05;x.beginPath();x.moveTo(0,-.34);x.lineTo(.03,-.48);x.stroke();
+  x.restore()}
 /* ícone dos sabores novos: um raminho de folhas */
 function ramo(x,cx,cy,s){
   x.save();x.translate(cx,cy);x.scale(s,s);x.strokeStyle=K;x.lineWidth=.05;x.lineCap='round';
@@ -249,10 +303,22 @@ function ramo(x,cx,cy,s){
   x.restore()}
 
 const BASE=[
- {id:'amora-hibisco',nome:'Amora Hibisco',linhas:['Amora Hibisco'],ic:[amora,flor],arq:'Amora_Hibisco'},
- {id:'caju',nome:'Caju',linhas:['Caju'],ic:[caju],arq:'Caju'},
- {id:'mirtilo-maca',nome:'Mirtilo com Maçã',linhas:['Mirtilo com Maçã'],ic:[mirtilo,maca],arq:'Mirtilo_com_Maca'},
- {id:'limao-gengibre',nome:'Limão Siciliano com Gengibre',linhas:['Limão Siciliano','com Gengibre'],ic:[limao,gengibre],arq:'Limao_Siciliano_com_Gengibre'}
+ {id:'amora-hibisco',nome:'Amora Hibisco',linhas:['Amora Hibisco'],ic:[amora,flor]},
+ {id:'caju',nome:'Caju',linhas:['Caju'],ic:[caju]},
+ {id:'caju-maca',nome:'Caju com Maçã',linhas:['Caju com Maçã'],ic:[caju,maca]},
+ {id:'goiaba',nome:'Goiaba',linhas:['Goiaba'],ic:[goiaba]},
+ {id:'laranja-maca',nome:'Laranja e Maçã',linhas:['Laranja e Maçã'],ic:[laranja,maca]},
+ {id:'limao-gengibre',nome:'Limão Siciliano com Gengibre',linhas:['Limão Siciliano','com Gengibre'],ic:[limao,gengibre]},
+ {id:'maca',nome:'Maçã',linhas:['Maçã'],ic:[maca]},
+ {id:'manga',nome:'Manga',linhas:['Manga'],ic:[manga]},
+ {id:'mirtilo-maca',nome:'Mirtilo com Maçã',linhas:['Mirtilo com Maçã'],ic:[mirtilo,maca]},
+ {id:'morango-amora',nome:'Morango com Amora',linhas:['Morango com Amora'],ic:[morango,amora]},
+ {id:'morango-amora-hibisco',nome:'Morango com Amora e Hibisco',linhas:['Morango com Amora','e Hibisco'],ic:[morango,amora,flor]},
+ {id:'morango-amora-gengibre-hibisco',nome:'Morango, Amora, Gengibre e Hibisco',linhas:['Morango, Amora,','Gengibre e Hibisco'],ic:[morango,amora,gengibre,flor]},
+ {id:'pessego',nome:'Pêssego',linhas:['Pêssego'],ic:[pessego]},
+ {id:'uva',nome:'Uva',linhas:['Uva'],ic:[uva]},
+ {id:'uva-rose',nome:'Uva Rosé de Urubici',linhas:['Uva Rosé','de Urubici'],ic:[uvaRose]},
+ {id:'uva-verde',nome:'Uva Verde',linhas:['Uva Verde'],ic:[uvaVerde]}
 ];
 const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const arqDe=s=>semAcento(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'Sabor';
@@ -264,6 +330,9 @@ function quebra(n){
   return[best[1],best[2]]}
 let EXTRAS=lerJSON('kb-extras',[]);if(!Array.isArray(EXTRAS))EXTRAS=[];
 EXTRAS=EXTRAS.filter(z=>z&&typeof z.id==='string'&&typeof z.nome==='string'&&z.nome.trim());
+/* sabor novo que agora já vem pronto no app sai da lista de extras */
+EXTRAS=EXTRAS.filter(z=>!BASE.some(b=>semAcento(b.nome).toLowerCase()===semAcento(z.nome.trim()).toLowerCase()));
+BASE.forEach(b=>{b.arq=arqDe(b.nome)});
 const sabores=()=>BASE.concat(EXTRAS.map(z=>({id:z.id,nome:z.nome,linhas:quebra(z.nome),ic:[ramo],arq:arqDe(z.nome),extra:z})));
 let SAB=sabores();
 let cur=SAB.find(z=>z.id===mem('kb-sabor'))||SAB[0];
@@ -284,7 +353,9 @@ const fmt=v=>{if(!v)return'';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y};
 const AR='Arimo,Arial,sans-serif',CV='Caveat,cursive',AM='"Amatic SC",cursive';
 function qrDraw(x,qx,qy,qs){const c=qs/N;x.fillStyle=K;QR.forEach((row,r)=>{for(let k=0;k<N;k++)if(row[k]==='1')x.fillRect(qx+k*c,qy+r*c,c+.004,c+.004)})}
 function ajusta(x,peso,fam,ls,fs,mw){x.font=peso+' '+fs+'px '+fam;const w=Math.max.apply(null,ls.map(l=>x.measureText(l).width));if(w>mw)fs*=mw/w;x.font=peso+' '+fs+'px '+fam;return fs}
-function icones(x,sab,cx,lw,t0,t1,max){const s=Math.min(max,t1-t0),cy=(t0+t1)/2;const ps=sab.ic.length===1?[cx]:[cx-lw*.2,cx+lw*.2];sab.ic.forEach((f,i)=>f(x,ps[i],cy,s));x.fillStyle=K;x.strokeStyle=K}
+function icones(x,sab,cx,lw,t0,t1,max){const n=sab.ic.length,esc=n<3?1:n===3?.8:.66,s=Math.min(max,t1-t0)*esc,cy=(t0+t1)/2;
+  const passo=n===2?lw*.4:n===3?lw*.3:lw*.235;
+  sab.ic.forEach((f,i)=>f(x,cx+(i-(n-1)/2)*passo,cy,s));x.fillStyle=K;x.strokeStyle=K}
 function folha(x,cx,cy,l,ang,cheia){x.save();x.translate(cx,cy);x.rotate(ang);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(l*.5,-l*.36,l,0);x.quadraticCurveTo(l*.5,l*.36,0,0);
   if(cheia){x.fillStyle=K;x.fill()}else{x.lineWidth=.16;x.strokeStyle=K;x.stroke();x.beginPath();x.moveTo(l*.1,0);x.lineTo(l*.85,0);x.stroke()}x.restore()}
 function galhoLinha(x,x0,x1,y,folhas){x.lineWidth=.2;x.strokeStyle=K;x.beginPath();x.moveTo(x0,y);
@@ -367,7 +438,7 @@ function estThumbs(){ESTILOS.forEach(e=>{const c=document.querySelector('#e-'+e.
 function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs()}
 
 /* botões de sabor */
-function thumb(c,z){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(c.width/W,c.height/H);const ps=z.ic.length===1?[25]:[16,34];z.ic.forEach((f,i)=>f(x,ps[i],15,16))}
+function thumb(c,z){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(c.width/W,c.height/H);const n=z.ic.length,ps=n===1?[25]:n===2?[16,34]:n===3?[10,25,40]:[8,19.3,30.7,42],sz=n<3?16:n===3?13:10.5;z.ic.forEach((f,i)=>f(x,ps[i],15,sz))}
 function marca(){$('sab').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',SAB[i]===cur?'true':'false'))}
 function montaSab(){
   SAB=sabores();cur=SAB.find(z=>z.id===cur.id)||SAB[0];
