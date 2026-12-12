@@ -158,7 +158,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 3 · dezembro de 2026</p>
+<p class="ver">Versão 4 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -404,9 +404,7 @@ const ESTILOS=[
   linhaTxt(x,'700',CV,pt(6.4),'produzido em '+fmt(data),g.cx,18.6,g.lw);
   galhoLinha(x,g.lx,g.rx,20.2,true);
   rodape(x,g,pt(5.6),22.9,2.45)}},
-{id:'carimbo',nome:'Carimbo',f(x,sab,data,g0){
-  const g=col(Object.assign({},g0,{lx:2}),g0.qx-1.9);
-  x.lineWidth=.3;x.strokeStyle=K;x.beginPath();x.roundRect(.8,.8,g0.qx-1.1-.8,28.4,2);x.stroke();
+{id:'carimbo',nome:'Carimbo',f(x,sab,data,g){
   qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'700 '+pt(7.6)+'px '+AM,'PAGUE COM PIX');
   x.textAlign='center';x.font='700 '+pt(8.5)+'px '+AM;x.fillText('KOMBUCHA',g.cx,4.6);const kw=x.measureText('KOMBUCHA').width;
   raminho(x,g.cx-kw/2-.6,3.7,2.6,Math.PI,false);raminho(x,g.cx+kw/2+.6,3.7,2.6,0,false);
