@@ -31,6 +31,8 @@ button,label.sec{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .top{background:var(--band);color:#fff;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:16px}
 h1{font:italic 700 30px/1.1 Lora,Georgia,serif;margin:0 0 4px}
 .top p{margin:0;opacity:.92;font-size:15px}
+.marca{display:flex;gap:14px;align-items:center}
+#logo{width:72px;height:72px;flex:none;background:#fff;border-radius:50%}
 main section{margin-top:22px}
 h2{font-size:14px;font-weight:700;margin:0 0 10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .inst{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--acc);display:flex;gap:10px;align-items:flex-start;font-size:15px}
@@ -106,9 +108,10 @@ details.aj[open] summary::after{content:'−'}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<h1>Etiquetas de kombucha</h1>
-<p>Escolha o sabor e salve a etiqueta para imprimir no Niimbot.</p>
+<header class="top"><div class="wrap marca">
+<canvas id="logo" width="160" height="160" aria-hidden="true"></canvas>
+<div><h1 id="h1">Casa Trannin</h1>
+<p>Etiquetas de kombucha: escolha o sabor e imprima na Niimbot.</p></div>
 </div></header>
 
 <main class="wrap">
@@ -154,12 +157,13 @@ details.aj[open] summary::after{content:'−'}
 <details class="aj" id="aj">
 <summary>Ajustes</summary>
 <div class="ajc">
-<h3>Rodapé da etiqueta</h3>
+<h3>Marca e rodapé da etiqueta</h3>
+<label class="f">Marca<input id="f-marca" maxlength="24" autocomplete="off" placeholder="Casa Trannin"></label>
 <label class="f">Preço (R$)<input id="f-preco" inputmode="decimal" autocomplete="off" placeholder="14,00"></label>
 <label class="f">Nome<input id="f-nome" autocomplete="off"></label>
 <label class="f">Chave Pix<input id="f-pix" autocomplete="off"></label>
 <label class="f">Telefone<input id="f-tel" inputmode="tel" autocomplete="off"></label>
-<button class="sec" id="rod0" type="button">Voltar o rodapé ao original</button>
+<button class="sec" id="rod0" type="button">Voltar marca e rodapé ao original</button>
 
 <h3>Sabores novos</h3>
 <form class="linha" id="fnovo">
@@ -186,7 +190,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 6 · dezembro de 2026</p>
+<p class="ver">Versão 7 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -406,7 +410,7 @@ let SAB=sabores();
 let cur=SAB.find(z=>z.id===mem('kb-sabor'))||SAB[0];
 
 /* rodapé editável */
-const ROD0={preco:'14,00',nome:'Cristiane M. C. Trannin',pix:'01817017900',tel:'(47)999846140'};
+const ROD0={marca:'Casa Trannin',preco:'14,00',nome:'Cristiane M. C. Trannin',pix:'01817017900',tel:'(47)999846140'};
 let ROD=Object.assign({},ROD0,lerJSON('kb-rod',{}));
 function precoTxt(p){p=String(p||'').trim();if(!p)return'';const s=p.replace(/^R\$\s*/i,'').trim();
   if(/^\d+([.,]\d{1,2})?$/.test(s)){const n=parseFloat(s.replace(',','.'));if(isFinite(n))return'R$'+n.toFixed(2).replace('.',',')}
@@ -497,8 +501,7 @@ const ESTILOS=[
 ];
 /* ===== layouts novos ===== */
 const BB='"Bebas Neue",Arimo,sans-serif',FR='Fredoka,Arimo,sans-serif',SE='"Special Elite",monospace',RY='Rye,Georgia,serif',AF='"Abril Fatface",Georgia,serif';
-let MARCA='';
-const marcaTxt=()=>String(MARCA||'').trim();
+const marcaTxt=()=>String(ROD.marca||'').trim();
 /* texto com espaço entre letras (canvas letterSpacing não existe em todo Safari) */
 function esp(x,t,cx,y,sp,al){const ws=[...t].map(c=>x.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
   let xx=al==='left'?cx:al==='right'?cx-tot:cx-tot/2;x.save();x.textAlign='left';[...t].forEach((c,i)=>{x.fillText(c,xx,y);xx+=ws[i]+sp});x.restore();return tot}
@@ -528,17 +531,19 @@ function pote(x,cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.strokeStyle=
 /* bolhas soltas: [x,y,r] em mm */
 function bolhas(x,L){x.lineWidth=.16;x.strokeStyle=K;L.forEach(b=>{x.beginPath();x.arc(b[0],b[1],b[2],0,7);x.stroke()})}
 
+/* logo da marca: selo redondo com o nome em cima, "kombucha artesanal" embaixo e o pote no meio */
+function logoSelo(x,cx,cy,R){const mk=(marcaTxt()||'kombucha').toUpperCase(),k=R/6.5;
+  circ(x,cx,cy,R,.32*k);circ(x,cx,cy,R-.55*k,.12*k);circ(x,cx,cy,R-2.55*k,.12*k);
+  x.fillStyle=K;let fs=1.75*k;x.font='400 '+fs+'px '+RY;
+  while(espW(x,mk,.12*k)>Math.PI*(R-1.9*k)*.92&&fs>k){fs-=.05*k;x.font='400 '+fs+'px '+RY}
+  arco(x,mk,cx,cy,R-2.05*k,true,.12*k);
+  x.font='400 '+1.45*k+'px '+BB;arco(x,'KOMBUCHA ARTESANAL',cx,cy,R-1.0*k,false,.1*k);
+  estrela(x,cx-R+1.55*k,cy,.42*k);estrela(x,cx+R-1.55*k,cy,.42*k);
+  pote(x,cx,cy+.1*k,3.4*k);x.fillStyle=K;x.strokeStyle=K}
 const NOVOS=[
 {id:'selo',nome:'Selo',f(x,sab,data,g){
   qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
-  const cx=g.cx,cy=7.5,R=6.5,mk=(marcaTxt()||'kombucha').toUpperCase();
-  circ(x,cx,cy,R,.32);circ(x,cx,cy,R-.55,.12);circ(x,cx,cy,R-2.55,.12);
-  x.fillStyle=K;let fs=1.75;x.font='400 '+fs+'px '+BB;
-  while(espW(x,mk,.12)>Math.PI*(R-1.9)*.9&&fs>1){fs-=.05;x.font='400 '+fs+'px '+BB}
-  arco(x,mk,cx,cy,R-2.05,true,.12);
-  x.font='400 1.5px '+BB;arco(x,marcaTxt()?'KOMBUCHA ARTESANAL':'FEITA À MÃO',cx,cy,R-1.0,false,.1);
-  estrela(x,cx-R+1.55,cy,.42);estrela(x,cx+R-1.55,cy,.42);
-  icCaixa(x,sab,cx,cy,sab.ic.length>1?6.2:5.0);
+  const cx=g.cx,cy=7.5;logoSelo(x,cx,cy,6.5);
   /* faixa com o sabor */
   const y0=14.5,h=sab.linhas.length>1?4.4:3.6,x0=g.lx+1.3,x1=g.rx-1.3;
   x.fillStyle=K;for(const [a,dir] of [[g.lx,1],[g.rx,-1]]){x.beginPath();x.moveTo(a,y0+.8);x.lineTo(a+dir*2.4,y0+.8);x.lineTo(a+dir*2.4,y0+h+.8);x.lineTo(a,y0+h+.8);x.lineTo(a+dir*.9,y0+.8+h/2);x.closePath();x.fill()}
@@ -616,8 +621,9 @@ const NOVOS=[
   x.font='italic 700 '+pt(5.4)+'px Lora,Georgia,serif';x.fillText('feita em '+fmt(data),g.cx,19.6);
   rodape(x,g,pt(5.3),22.4,2.35)}}
 ];
-ESTILOS.push(...NOVOS);
+ESTILOS.unshift(NOVOS[0]);ESTILOS.push(...NOVOS.slice(1));
 
+if(!mem('kb-v7')){mem('kb-v7','1');if(!IMPORTOU)mem('kb-estilo','selo')}
 let est=ESTILOS.find(e=>e.id===mem('kb-estilo'))||ESTILOS[0];
 
 function desenha(x,sab,data,e){
@@ -625,7 +631,9 @@ function desenha(x,sab,data,e){
   x.scale(x.canvas.width/W,x.canvas.height/H);x.fillStyle=K;x.strokeStyle=K;
   (e||est).f(x,sab,data,geo());x.restore()}
 function estThumbs(){ESTILOS.forEach(e=>{const c=document.querySelector('#e-'+e.id+' canvas');if(c)desenha(c.getContext('2d'),cur,inp.value,e)})}
-function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs()}
+function cabecalho(){const c=$('logo'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(c.width/16,c.height/16);x.fillStyle=K;x.strokeStyle=K;logoSelo(x,8,8,7.2);
+  $('h1').textContent=marcaTxt()||'Etiquetas de kombucha'}
+function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs();cabecalho()}
 
 /* botões de sabor */
 function thumb(c,z){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(c.width/W,c.height/H);const n=z.ic.length,ps=n===1?[25]:n===2?[16,34]:n===3?[10,25,40]:[8,19.3,30.7,42],sz=n<3?16:n===3?13:10.5;z.ic.forEach((f,i)=>f(x,ps[i],15,sz))}
@@ -665,7 +673,7 @@ inp.addEventListener('input',render);inp.addEventListener('change',render);
 $('hoje').addEventListener('click',()=>{inp.value=hoje();render()});
 
 /* rodapé */
-const CAMPOS={preco:'f-preco',nome:'f-nome',pix:'f-pix',tel:'f-tel'};
+const CAMPOS={marca:'f-marca',preco:'f-preco',nome:'f-nome',pix:'f-pix',tel:'f-tel'};
 function preencheRod(){Object.keys(CAMPOS).forEach(k=>{$(CAMPOS[k]).value=ROD[k]||''})}
 Object.keys(CAMPOS).forEach(k=>$(CAMPOS[k]).addEventListener('input',e=>{ROD[k]=e.target.value;mem('kb-rod',JSON.stringify(ROD));render()}));
 $('rod0').addEventListener('click',()=>{ROD=Object.assign({},ROD0);mem('kb-rod',null);preencheRod();render()});
