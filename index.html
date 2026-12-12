@@ -76,6 +76,21 @@ details.aj[open] summary::after{content:'−'}
 .ver{margin-top:18px!important;font-size:12px!important}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
 .bar .wrap{display:grid;gap:4px}
+.bts{display:flex;gap:8px}
+.bts .pri{flex:1}
+.bts .sec{min-height:58px;flex:none;max-width:44%;line-height:1.2;text-align:center}
+.fb h3{margin:0 0 10px;font-size:19px}
+.fb .txt{text-align:left}
+.fb .txt p,.fb ol{margin:0 0 10px;font-size:16px}
+.fb ol{padding-left:22px}
+.fb .pri{margin-top:12px}
+.fb .sec{margin-top:10px;width:100%}
+.qtd{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 4px}
+.qtd .sec{width:56px;margin:0;font-size:24px}
+.qtd output{font-size:28px;font-weight:700;min-width:2.2em}
+#impst{min-height:1.5em;color:var(--mut);font-size:15px;margin-top:8px}
+.ajc select{font-size:16px;padding:10px 12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.fb a{color:var(--acc);font-weight:700}
 #msg{margin:0;text-align:center;font-size:14px;color:var(--mut);min-height:1.4em}
 .pri{min-height:58px;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:19px}
 .pri:active{transform:scale(.99)}
@@ -122,6 +137,8 @@ details.aj[open] summary::after{content:'−'}
 
 <section class="como">
 <h2>Como imprimir</h2>
+<p><strong>Direto pelo app:</strong> ligue a Niimbot B1, toque em <strong>Imprimir na Niimbot</strong>, escolha a quantidade e confirme. No iPhone isso só funciona abrindo o app pelo navegador <strong>Bluefy</strong> (o Safari não conversa com a impressora).</p>
+<p><strong>Pelo app Niimbot (jeito antigo):</strong></p>
 <ol>
 <li>Toque em <strong>Salvar etiqueta</strong> e escolha <strong>Salvar Imagem</strong>. A etiqueta vai para as Fotos.</li>
 <li>Abra o app <strong>Niimbot</strong>, crie uma etiqueta <strong>50 × 30 mm</strong> e toque em <strong>Imagem</strong>.</li>
@@ -148,6 +165,12 @@ details.aj[open] summary::after{content:'−'}
 <ul id="extras"></ul>
 <p class="amsg" id="amsg" role="status"></p>
 
+<h3>Impressora</h3>
+<label class="f">Escuridão da impressão (1 = clara, 5 = bem escura)<select id="dens"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<p>Os ajustes ficam guardados em cada navegador. Para levar preço, nome, Pix, QR e sabores novos para o Bluefy, toque abaixo e abra o link copiado lá.</p>
+<button class="sec" id="levar" type="button">Copiar link com meus ajustes</button>
+<p class="amsg" id="lmsg" role="status"></p>
+
 <h3>QR Code Pix</h3>
 <p>Atual: <span id="qrinfo"></span></p>
 <textarea id="cc" placeholder="Cole aqui o código Pix Copia e Cola (começa com 000201…)" aria-label="Código Pix Copia e Cola"></textarea>
@@ -158,14 +181,42 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 4 · dezembro de 2026</p>
+<p class="ver">Versão 5 · dezembro de 2026</p>
 </div>
 </details>
 </main>
 
 <div class="bar"><div class="wrap">
 <p id="msg" role="status"></p>
-<button class="pri" id="salvar" type="button">Salvar etiqueta</button>
+<div class="bts">
+<button class="pri" id="imprimir" type="button">Imprimir na Niimbot</button>
+<button class="sec" id="salvar" type="button">Salvar imagem</button>
+</div>
+</div></div>
+
+<div class="fb" id="imp" hidden role="dialog" aria-modal="true" aria-labelledby="impt"><div>
+<h3 id="impt">Imprimir na Niimbot B1</h3>
+<p>Ligue a impressora. Na primeira vez, escolha a <strong>B1</strong> na lista que vai aparecer.</p>
+<div class="qtd"><button class="sec" id="menos" type="button" aria-label="Menos uma">−</button><output id="nq" aria-live="polite">1</output><button class="sec" id="mais" type="button" aria-label="Mais uma">+</button></div>
+<p>etiqueta(s)</p>
+<button class="pri" id="impok" type="button">Imprimir</button>
+<p id="impst" role="status"></p>
+<button class="sec" id="impx" type="button">Fechar</button>
+</div></div>
+
+<div class="fb" id="blu" hidden role="dialog" aria-modal="true" aria-labelledby="blut"><div class="txt">
+<h3 id="blut">Use o navegador Bluefy</h3>
+<p>O Safari do iPhone não consegue falar com a impressora por Bluetooth. O <strong>Bluefy</strong> é um navegador gratuito que consegue.</p>
+<ol>
+<li>Instale o <a href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">Bluefy na App Store</a>.</li>
+<li>Toque em <strong>Copiar link</strong> aqui embaixo. O link já leva seus ajustes (preço, Pix, sabores).</li>
+<li>Abra o Bluefy, cole o link na barra de endereço e abra.</li>
+<li>Lá, toque em <strong>Imprimir na Niimbot</strong> e permita o Bluetooth.</li>
+</ol>
+<p>Enquanto isso, dá para continuar usando <strong>Salvar etiqueta</strong> e o app Niimbot.</p>
+<button class="pri" id="bluc" type="button">Copiar link</button>
+<p class="amsg" id="blumsg" role="status"></p>
+<button class="sec" id="blux" type="button">Fechar</button>
 </div></div>
 
 <div class="fb" id="fb" hidden role="dialog" aria-modal="true" aria-label="Etiqueta pronta"><div>
@@ -176,6 +227,7 @@ details.aj[open] summary::after{content:'−'}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+<script src="lib/niimbluelib-0.50.0.min.js" defer></script>
 <script>
 (function(){
 'use strict';
@@ -191,6 +243,16 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 const $=id=>document.getElementById(id);
 function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function lerJSON(k,d){try{const v=JSON.parse(mem(k));return v==null?d:v}catch(e){return d}}
+/* link "com meus ajustes": leva preço, nome, Pix, QR e sabores para outro navegador (ex.: Bluefy) */
+const AJ=['kb-rod','kb-qr','kb-extras','kb-estilo','kb-dens'];
+function linkAjustes(){const o={};AJ.forEach(k=>{const v=mem(k);if(v!=null)o[k]=v});
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return location.origin+location.pathname+'#ajustes='+b}
+let IMPORTOU=false;
+(function(){const m=/[#&]ajustes=([\w-]+)/.exec(location.hash);if(!m)return;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    AJ.forEach(k=>{if(typeof o[k]==='string')mem(k,o[k])});if(typeof o['kb-qr']==='string')mem('kb-qrm',null);else{mem('kb-qr',null);mem('kb-qrm',null)}IMPORTOU=true}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 
 /* ícones: desenhados numa caixa de lado s (mm) centrada em (cx,cy) */
 const K='#000',Wt='#fff';
@@ -507,6 +569,73 @@ $('salvar').addEventListener('click',async()=>{
   $('fbimg').src=r.c.toDataURL('image/png');$('fb').hidden=false;msg('')});
 $('fbx').addEventListener('click',()=>{$('fb').hidden=true});
 
+/* copiar o link com os ajustes */
+async function copiaLink(el){const u=linkAjustes();
+  try{await navigator.clipboard.writeText(u);el.textContent='Link copiado! Agora cole no outro navegador.'}
+  catch(e){el.textContent='Não consegui copiar. Toque e segure no link abaixo e copie:';const a=document.createElement('a');a.href=u;a.textContent=u;a.style.wordBreak='break-all';el.append(document.createElement('br'),a)}}
+$('levar').addEventListener('click',()=>copiaLink($('lmsg')));
+
+/* Impressão direta na Niimbot B1 por Bluetooth, com a biblioteca aberta niimbluelib (lib/) */
+const BT=!!(navigator.bluetooth&&navigator.bluetooth.requestDevice);
+const SRV='e7810a71-73ae-499d-8c15-faa9aef0c3f2';
+const dens=$('dens');dens.value=String(Math.min(5,Math.max(1,parseInt(mem('kb-dens'),10)||3)));
+dens.addEventListener('change',()=>mem('kb-dens',dens.value));
+if(BT){$('imprimir').textContent='Imprimir na Niimbot'}
+else{$('imprimir').className='sec';$('imprimir').textContent='Imprimir direto';$('salvar').className='pri';$('salvar').textContent='Salvar etiqueta';
+  const b=document.querySelector('.bts');b.prepend($('salvar'))}
+let cli=null,imprimindo=false,qtd=1;
+const ist=t=>{$('impst').textContent=t};
+function mostraQ(){$('nq').textContent=qtd;$('menos').disabled=qtd<=1||imprimindo;$('mais').disabled=qtd>=50||imprimindo}
+$('menos').addEventListener('click',()=>{if(qtd>1)qtd--;mostraQ()});
+$('mais').addEventListener('click',()=>{if(qtd<50)qtd++;mostraQ()});
+/* etiqueta em pontos da impressora (8 por mm), preto e branco puro, cortada na largura da cabeça de impressão */
+function imgNiimbot(larg){
+  const c=document.createElement('canvas');c.width=W*DPM;c.height=H*DPM;desenha(c.getContext('2d'),cur,inp.value);
+  const w=Math.min(larg,c.width),o=document.createElement('canvas');o.width=w;o.height=c.height;
+  const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,o.height);x.drawImage(c,-Math.round((c.width-w)/2),0);
+  const im=x.getImageData(0,0,w,o.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3<150?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  x.putImageData(im,0,0);return o}
+async function conecta(){
+  /* filtro só por nome: o Bluefy não mostra a impressora com o filtro misto padrão da biblioteca */
+  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'B1'},{namePrefix:'B21'},{namePrefix:'B3'},{namePrefix:'D1'}],optionalServices:[SRV]});
+  ist('Conectando…');
+  const c=new niimbluelib.NiimbotBluetoothClient();
+  c.on('disconnect',()=>{if(cli===c)cli=null});
+  c.on('printprogress',e=>{if(imprimindo)ist('Imprimindo '+e.page+' de '+e.pagesTotal+'…')});
+  await c.connect({authorizedDevice:dev});
+  cli=c}
+function erroTxt(e){const t=String(e&&(e.message||e)||'');
+  if(e&&e.name==='NotFoundError')return'Nenhuma impressora escolhida.';
+  if(/bluetooth.*(off|disabled|unavailable)|adapter/i.test(t))return'Ligue o Bluetooth do celular e tente de novo.';
+  if(/timeout|tempo/i.test(t))return'A impressora não respondeu. Confira se está ligada, com etiqueta e tampa fechada, e tente de novo.';
+  return'Não deu certo: '+t}
+async function imprime(){
+  if(imprimindo)return;
+  if(!inp.value){ist('Escolha a data de produção primeiro.');return}
+  if(!window.niimbluelib){ist('A parte da impressora não carregou. Abra o app com internet e tente de novo.');return}
+  imprimindo=true;$('impok').disabled=true;mostraQ();
+  let t=null;
+  try{
+    if(!cli||!cli.isConnected()){ist('Escolha a impressora B1 na lista…');await conecta()}
+    const L=niimbluelib,inf=cli.getPrinterInfo()||{},meta=cli.getModelMetadata&&cli.getModelMetadata();
+    const cv=imgNiimbot(inf.printheadWidth||384);
+    const enc=L.ImageEncoder.encodeCanvas(cv,L.PageColorType.SingleColor,(meta&&meta.printDirection)||'top');
+    t=cli.protocol.newPrintTask(cli.getPrintTaskType()||'B1',{totalPages:qtd,density:+dens.value,statusPollIntervalMs:100,statusTimeoutMs:8000,pageColor:L.PageColorType.SingleColor});
+    ist(qtd>1?'Enviando '+qtd+' etiquetas…':'Enviando a etiqueta…');
+    await t.printInit();await t.printPage(enc,qtd);await t.waitForPageFinished();await t.waitForFinished();
+    ist(qtd>1?'Pronto! '+qtd+' etiquetas impressas.':'Pronto! Etiqueta impressa.');msg('Etiqueta impressa.');
+  }catch(e){console.error(e);ist(erroTxt(e))}
+  finally{if(t){try{await t.printEnd()}catch(e){}}imprimindo=false;$('impok').disabled=false;mostraQ()}}
+$('imprimir').addEventListener('click',()=>{
+  if(!BT){$('blumsg').textContent='';$('blu').hidden=false;return}
+  if(!inp.value){msg('Escolha a data de produção.');return}
+  ist(cli&&cli.isConnected()?'Impressora conectada.':'');mostraQ();$('imp').hidden=false});
+$('impok').addEventListener('click',imprime);
+$('impx').addEventListener('click',()=>{if(!imprimindo)$('imp').hidden=true});
+$('bluc').addEventListener('click',()=>copiaLink($('blumsg')));
+$('blux').addEventListener('click',()=>{$('blu').hidden=true});
+
 /* QR Code Pix */
 function tlv(t){const o={};let i=0;while(i+4<=t.length){const id=t.substr(i,2),n=parseInt(t.substr(i+2,2),10);if(isNaN(n))break;o[id]=t.substr(i+4,n);i+=4+n}return o}
 function info(t){if(!t.startsWith('000201'))return'código que não é Pix';const o=tlv(t),k=o['26']?tlv(o['26'])['01']:'',v=o['54'];
@@ -550,6 +679,7 @@ if(salvo){
   if(Array.isArray(salvoM)&&salvoM.length>20&&salvoM.every(r=>typeof r==='string'&&r.length===salvoM.length)){QR=salvoM;N=salvoM.length;QRT=salvo;$('qrinfo').textContent=info(QRT)}
   else window.addEventListener('load',()=>{if(!aplica(salvo,true))msg('Atenção: o QR Pix novo não carregou. Abra o app com internet.')})}
 preencheRod();montaSab();marcaE();render();
+if(IMPORTOU)msg('Ajustes trazidos do outro navegador.');
 if(document.fonts&&document.fonts.load)Promise.all(['italic 700 20px Lora','400 20px Arimo','700 20px Arimo','400 20px Caveat','700 20px Caveat','700 20px "Amatic SC"'].map(f=>document.fonts.load(f))).then(render,render);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
