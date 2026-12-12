@@ -21,7 +21,7 @@ Escolha o sabor, a data de produção e o estilo. Depois:
 2. Ligue a Niimbot B1 e toque em **Imprimir na Niimbot**.
 3. Escolha a quantidade e toque em **Imprimir**. Na primeira vez, escolha a **B1** na lista.
 
-Para levar os ajustes do Safari para o Bluefy: **Ajustes → Copiar link com meus ajustes** e abra o link no Bluefy.
+No iPhone, o botão **Imprimir direto** do Safari tem **Abrir no Bluefy**, que já leva os ajustes (preço, Pix, sabores). Marcando **Ao abrir pelo ícone, ir direto para o Bluefy**, o ícone da tela de início pula sozinho para o Bluefy (link `bluefy://open?url=...`).
 
 ### Pelo app Niimbot
 
