@@ -190,7 +190,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 7 · dezembro de 2026</p>
+<p class="ver">Versão 8 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -410,8 +410,9 @@ let SAB=sabores();
 let cur=SAB.find(z=>z.id===mem('kb-sabor'))||SAB[0];
 
 /* rodapé editável */
-const ROD0={marca:'Casa Trannin',preco:'14,00',nome:'Cristiane M. C. Trannin',pix:'01817017900',tel:'(47)999846140'};
+const ROD0={marca:'Kombucha da Cris',preco:'14,00',nome:'Cristiane M. C. Trannin',pix:'01817017900',tel:'(47)999846140'};
 let ROD=Object.assign({},ROD0,lerJSON('kb-rod',{}));
+if(ROD.marca==='Casa Trannin')ROD.marca=ROD0.marca;
 function precoTxt(p){p=String(p||'').trim();if(!p)return'';const s=p.replace(/^R\$\s*/i,'').trim();
   if(/^\d+([.,]\d{1,2})?$/.test(s)){const n=parseFloat(s.replace(',','.'));if(isFinite(n))return'R$'+n.toFixed(2).replace('.',',')}
   return p}
@@ -540,18 +541,32 @@ function logoSelo(x,cx,cy,R){const mk=(marcaTxt()||'kombucha').toUpperCase(),k=R
   x.font='400 '+1.45*k+'px '+BB;arco(x,'KOMBUCHA ARTESANAL',cx,cy,R-1.0*k,false,.1*k);
   estrela(x,cx-R+1.55*k,cy,.42*k);estrela(x,cx+R-1.55*k,cy,.42*k);
   pote(x,cx,cy+.1*k,3.4*k);x.fillStyle=K;x.strokeStyle=K}
+/* logo Kombucha da Cris: pote à esquerda, "KOMBUCHA" pequeno e o nome em letra cursiva com um traço ondulado e uma folha.
+   Desenha numa faixa de altura h (mm) começando em (x0,y0) e com largura máxima mw. */
+function partesMarca(){const m=marcaTxt()||'Kombucha';const r=/^kombucha\s+(.+)$/i.exec(m);return r?['KOMBUCHA',r[1]]:[m.toLowerCase()==='kombucha'?'':'KOMBUCHA',m]}
+function logoCris(x,x0,y0,h,mw){const [pq,gd]=partesMarca(),ps=h*.98;
+  pote(x,x0+ps*.38,y0+h/2+h*.02,ps);x.fillStyle=K;x.strokeStyle=K;
+  const tx=x0+ps*.82,tw=mw-(tx-x0);x.textAlign='left';
+  let fg=h*.62;x.font='700 '+fg+'px '+CV;const wg=x.measureText(gd).width;if(wg>tw){fg*=tw/wg;x.font='700 '+fg+'px '+CV}
+  const bw=x.measureText(gd).width,yb=y0+h*.80;x.fillText(gd,tx,yb);
+  if(pq){x.font='400 '+h*.24+'px '+BB;let sp=h*.06;while(espW(x,pq,sp)>bw&&sp>0)sp-=.02;esp(x,pq,tx+.1,y0+h*.28,Math.max(0,sp),'left')}
+  const ly=y0+h*.96;x.lineWidth=Math.max(.2,h*.035);x.beginPath();x.moveTo(tx,ly);for(let xx=tx;xx<=tx+bw-h*.12;xx+=.2)x.lineTo(xx,ly+Math.sin((xx-tx)/(h*.18))*h*.03);x.stroke();
+  folha(x,tx+bw-h*.1,ly-h*.02,h*.2,-.5,true);x.fillStyle=K;x.strokeStyle=K}
 const NOVOS=[
-{id:'selo',nome:'Selo',f(x,sab,data,g){
+{id:'selo',nome:'Da Cris',f(x,sab,data,g){
   qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
-  const cx=g.cx,cy=7.5;logoSelo(x,cx,cy,6.5);
+  const cx=g.cx;logoCris(x,g.lx-.2,1.0,7.6,g.lw+.2);
   /* faixa com o sabor */
-  const y0=14.5,h=sab.linhas.length>1?4.4:3.6,x0=g.lx+1.3,x1=g.rx-1.3;
-  x.fillStyle=K;for(const [a,dir] of [[g.lx,1],[g.rx,-1]]){x.beginPath();x.moveTo(a,y0+.8);x.lineTo(a+dir*2.4,y0+.8);x.lineTo(a+dir*2.4,y0+h+.8);x.lineTo(a,y0+h+.8);x.lineTo(a+dir*.9,y0+.8+h/2);x.closePath();x.fill()}
+  const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length,y0=10.0,h=n>1?4.2:3.4,x0=g.lx+1.3,x1=g.rx-1.3;
+  x.fillStyle=K;for(const [a,dir] of [[g.lx,1],[g.rx,-1]]){x.beginPath();x.moveTo(a,y0+.7);x.lineTo(a+dir*2.4,y0+.7);x.lineTo(a+dir*2.4,y0+h+.7);x.lineTo(a,y0+h+.7);x.lineTo(a+dir*.9,y0+.7+h/2);x.closePath();x.fill()}
   x.fillRect(x0,y0,x1-x0,h);
-  x.fillStyle=Wt;x.textAlign='center';const ls=sab.linhas.map(l=>l.toUpperCase()),n=ls.length;
-  const f2=ajusta(x,'400',BB,ls,n>1?1.95:3.1,x1-x0-.8);ls.forEach((l,i)=>x.fillText(l,cx,y0+h/2+f2*.36+(i-(n-1)/2)*f2*.98));
-  x.fillStyle=K;linhaTxt(x,'400',BB,pt(6.4),'FEITA EM '+fmt(data),cx,y0+h+3.0,g.lw);
-  rodape(x,g,pt(5.3),y0+h+5.2,2.25)}},
+  x.fillStyle=Wt;x.textAlign='center';
+  const f2=ajusta(x,'400',BB,ls,n>1?1.95:2.9,x1-x0-.8);ls.forEach((l,i)=>x.fillText(l,cx,y0+h/2+f2*.36+(i-(n-1)/2)*f2*.98));
+  x.fillStyle=K;const t0=y0+h+1.3,t1=19.6;icones(x,sab,cx,g.lw,t0,t1,4.4);
+  linhaTxt(x,'400',BB,pt(6.8),'FEITA EM '+fmt(data),cx,21.9,g.lw);
+  /* o nome já está no logo: aqui só Pix e telefone */
+  const L=[ROD.pix?'PIX '+ROD.pix:'',ROD.tel].filter(t=>t&&String(t).trim());x.textAlign='center';
+  if(L.length){ajusta(x,'400',AR,L,pt(6.2),g.lw);L.forEach((t,i)=>x.fillText(t,cx,24.7+i*2.6))}}},
 {id:'faixa',nome:'Faixa',f(x,sab,data,g){
   qrDraw(x,g.qx,g.qy,g.qs);sobQR(x,g,'400 '+pt(7.4)+'px '+BB,'PAGUE COM PIX');
   const sw=5.9;x.fillStyle=K;x.fillRect(0,0,sw,H);
@@ -631,7 +646,7 @@ function desenha(x,sab,data,e){
   x.scale(x.canvas.width/W,x.canvas.height/H);x.fillStyle=K;x.strokeStyle=K;
   (e||est).f(x,sab,data,geo());x.restore()}
 function estThumbs(){ESTILOS.forEach(e=>{const c=document.querySelector('#e-'+e.id+' canvas');if(c)desenha(c.getContext('2d'),cur,inp.value,e)})}
-function cabecalho(){const c=$('logo'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(c.width/16,c.height/16);x.fillStyle=K;x.strokeStyle=K;logoSelo(x,8,8,7.2);
+function cabecalho(){const c=$('logo'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(c.width/16,c.height/16);x.fillStyle=K;x.strokeStyle=K;pote(x,8,8.3,11.5);
   $('h1').textContent=marcaTxt()||'Etiquetas de kombucha'}
 function render(){desenha(cv.getContext('2d'),cur,inp.value);estThumbs();cabecalho()}
 
