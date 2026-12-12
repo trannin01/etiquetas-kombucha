@@ -91,12 +91,16 @@ details.aj[open] summary::after{content:'−'}
 #impst{min-height:1.5em;color:var(--mut);font-size:15px;margin-top:8px}
 .ajc select{font-size:16px;padding:10px 12px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .fb a{color:var(--acc);font-weight:700}
+.fb a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--onacc)}
+.ck{display:flex!important;align-items:center;gap:10px;margin:12px 0;font-size:15px;color:var(--ink)!important;cursor:pointer}
+.ck[hidden]{display:none!important}
+.ck input{width:24px;height:24px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
 #msg{margin:0;text-align:center;font-size:14px;color:var(--mut);min-height:1.4em}
 .pri{min-height:58px;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:19px}
 .pri:active{transform:scale(.99)}
 .fb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
 .fb[hidden]{display:none}
-.fb>div{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;text-align:center}
+.fb>div{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;text-align:center;max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fb p{margin:0;font-size:16px}
 .fb img{display:block;width:100%;background:#fff;border-radius:8px;margin:12px 0;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 </style>
@@ -170,6 +174,7 @@ details.aj[open] summary::after{content:'−'}
 <p>Os ajustes ficam guardados em cada navegador. Para levar preço, nome, Pix, QR e sabores novos para o Bluefy, toque abaixo e abra o link copiado lá.</p>
 <button class="sec" id="levar" type="button">Copiar link com meus ajustes</button>
 <p class="amsg" id="lmsg" role="status"></p>
+<label class="ck" id="sempre1"><input type="checkbox" id="sempre"> Ao abrir pelo ícone, ir direto para o Bluefy</label>
 
 <h3>QR Code Pix</h3>
 <p>Atual: <span id="qrinfo"></span></p>
@@ -181,7 +186,7 @@ details.aj[open] summary::after{content:'−'}
 </div>
 <p class="amsg" id="qrmsg" role="status"></p>
 <p>Recebeu o QR em PDF? Tire um print só do QR e envie a foto, ou use o Pix Copia e Cola do app do banco.</p>
-<p class="ver">Versão 5 · dezembro de 2026</p>
+<p class="ver">Versão 6 · dezembro de 2026</p>
 </div>
 </details>
 </main>
@@ -208,13 +213,14 @@ details.aj[open] summary::after{content:'−'}
 <h3 id="blut">Use o navegador Bluefy</h3>
 <p>O Safari do iPhone não consegue falar com a impressora por Bluetooth. O <strong>Bluefy</strong> é um navegador gratuito que consegue.</p>
 <ol>
-<li>Instale o <a href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">Bluefy na App Store</a>.</li>
-<li>Toque em <strong>Copiar link</strong> aqui embaixo. O link já leva seus ajustes (preço, Pix, sabores).</li>
-<li>Abra o Bluefy, cole o link na barra de endereço e abra.</li>
+<li>Instale o <a href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">Bluefy na App Store</a> (só na primeira vez).</li>
+<li>Toque em <strong>Abrir no Bluefy</strong> e confirme. Seus ajustes (preço, Pix, sabores) vão junto.</li>
 <li>Lá, toque em <strong>Imprimir na Niimbot</strong> e permita o Bluetooth.</li>
 </ol>
-<p>Enquanto isso, dá para continuar usando <strong>Salvar etiqueta</strong> e o app Niimbot.</p>
-<button class="pri" id="bluc" type="button">Copiar link</button>
+<a class="pri btn" id="bluo" href="#">Abrir no Bluefy</a>
+<label class="ck"><input type="checkbox" id="sempre2"> Ao abrir pelo ícone, ir direto para o Bluefy</label>
+<p>Se o Bluefy não abrir, use <strong>Copiar link</strong> e cole na barra de endereço dele. Dá também para continuar usando <strong>Salvar etiqueta</strong> e o app Niimbot.</p>
+<button class="sec" id="bluc" type="button">Copiar link</button>
 <p class="amsg" id="blumsg" role="status"></p>
 <button class="sec" id="blux" type="button">Fechar</button>
 </div></div>
@@ -635,6 +641,13 @@ $('impok').addEventListener('click',imprime);
 $('impx').addEventListener('click',()=>{if(!imprimindo)$('imp').hidden=true});
 $('bluc').addEventListener('click',()=>copiaLink($('blumsg')));
 $('blux').addEventListener('click',()=>{$('blu').hidden=true});
+/* abrir no Bluefy: o link bluefy://open?url=... foi testado no iPhone do Gustavo (12/12/2026) */
+const bluefy=u=>'bluefy://open?url='+encodeURIComponent(u);
+$('bluo').addEventListener('click',e=>{e.preventDefault();location.href=bluefy(linkAjustes())});
+const SEMPRE=['sempre','sempre2'];
+function marcaSempre(){SEMPRE.forEach(id=>{$(id).checked=mem('kb-bluefy')==='1'})}
+SEMPRE.forEach(id=>$(id).addEventListener('change',e=>{mem('kb-bluefy',e.target.checked?'1':null);marcaSempre()}));
+marcaSempre();if(BT||!IOS)$('sempre1').hidden=true;
 
 /* QR Code Pix */
 function tlv(t){const o={};let i=0;while(i+4<=t.length){const id=t.substr(i,2),n=parseInt(t.substr(i+2,2),10);if(isNaN(n))break;o[id]=t.substr(i+4,n);i+=4+n}return o}
@@ -680,6 +693,8 @@ if(salvo){
   else window.addEventListener('load',()=>{if(!aplica(salvo,true))msg('Atenção: o QR Pix novo não carregou. Abra o app com internet.')})}
 preencheRod();montaSab();marcaE();render();
 if(IMPORTOU)msg('Ajustes trazidos do outro navegador.');
+/* ícone da tela de início no iPhone: pula para o Bluefy (sem os ajustes, para não apagar o que foi mudado lá) */
+if(!BT&&IOS&&SOZINHO&&mem('kb-bluefy')==='1'){msg('Abrindo no Bluefy…');setTimeout(()=>{location.href=bluefy(location.origin+location.pathname)},300)}
 if(document.fonts&&document.fonts.load)Promise.all(['italic 700 20px Lora','400 20px Arimo','700 20px Arimo','400 20px Caveat','700 20px Caveat','700 20px "Amatic SC"'].map(f=>document.fonts.load(f))).then(render,render);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
